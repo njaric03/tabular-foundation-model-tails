@@ -44,11 +44,12 @@ PyYAML==6.0.3
 safetensors==0.8.0
 scikit-learn==1.9.0
 scipy==1.17.1
+setuptools==78.1.0
 six==1.17.0
 sympy==1.14.0
 tabicl==2.1.1
 tabpfn==8.4.0
--e git+https://github.com/njaric03/tabular-foundation-model-tails@f84bf25209a12dcbcb936df496ec02f0109632dc#egg=tfm_tails
+-e git+https://github.com/njaric03/tabular-foundation-model-tails.git@f791ae4e9010903a4d49b1a6fbd293912a43baed#egg=tfm_tails
 threadpoolctl==3.6.0
 torch==2.14.0+cpu
 tqdm==4.70.0
