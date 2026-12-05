@@ -206,7 +206,7 @@ the conditional mean (`mean_attainability`, `truncated_support`, `architecture_*
 - `requirements/`: one frozen environment per group of models, whose torch versions
   conflict: `venv-tfm` (TabPFN 8.4, TabICL 2.1), `venv-tfm9` (TabPFN 9.0, Causilo),
   `venv-tfm9cu` (TabPFN 9.0 with CUDA torch, for TabPFN-3.5 on the GPU), `venv-limix`,
-  `venv-tabdpt`, `venv-tabfm`.
+  `venv-tabdpt`, `venv-tabfm`, `venv-laya` (Laya, for `side/exceedance_laya.py`).
 
 ## Reproduce the figures
 

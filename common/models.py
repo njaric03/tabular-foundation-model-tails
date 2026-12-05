@@ -56,7 +56,12 @@ TABICL_FT_DIR = ".cache/tfmp/tabicl_ft"
 
 SUPPORTED = ["GBM", "XGB", "CB", "TabICLv2", "TabPFN-V3", "TabPFN-v2.5",
              "TabPFN-v2.6", "EXAONE", "TabDPT", "TabFM",
-             "TabPFN-v3.5", "TabPFN-v3.5-Fast", "Causilo", "LimiX-2"] + NANOTABPFN + TABICL_FT
+             "TabPFN-v3.5", "TabPFN-v3.5-Fast", "Causilo", "LimiX-2",
+             # a decision model with no numeric output, in `exceedance` only
+             "Laya"] + NANOTABPFN + TABICL_FT
+
+# Levels on which a quantile head is read back as a distribution function in `exceedance`.
+GRID = np.round(np.arange(1, 1000) / 1000, 3)
 
 # CATEGORICAL=native passes the columns `datasets.prepare` coded from categories to
 # TabPFN as `categorical_features_indices`; the script sets CATEGORICAL_INDICES from
@@ -248,6 +253,36 @@ def mean(name: str, Xtr, ytr, Xte, seed: int, n_est: int = 1) -> np.ndarray:
         return np.asarray(m.predict(Xte), dtype=float)
 
     return quantiles(name, Xtr, ytr, Xte, seed, [0.5], n_est)[:, 0]
+
+
+def exceedance(name: str, Xtr, ytr, Xte, threshold: float, seed: int, n_est: int = 1,
+               **laya) -> np.ndarray:
+    """(n_test,) P(y > threshold) for every test row.
+
+    A quantile head answers 1 - F(threshold), F interpolated over GRID, so the answer lies
+    in [0.001, 0.999]. GBM is a classifier on the indicator, fitted to the context. Laya
+    takes the rows as text, and its arm, question and sizes through `laya`; see
+    common/adapters/laya.py.
+    """
+    name = normalise(name)
+    ytr = np.asarray(ytr, float)
+
+    if name == "Laya":
+        from common.adapters import laya as _laya
+        return _laya.exceedance(Xtr, ytr, Xte, threshold, seed=seed, **laya)
+
+    if name == "GBM":
+        from sklearn.ensemble import GradientBoostingClassifier
+        m = GradientBoostingClassifier(n_estimators=200, max_depth=3, random_state=seed)
+        m.fit(np.asarray(Xtr, float), (ytr > threshold).astype(int))
+        return m.predict_proba(np.asarray(Xte, float))[:, 1]
+
+    q = quantiles(name, Xtr, ytr, Xte, seed, GRID, n_est)
+    # A crossing head would make F non-monotone, and np.interp needs it sorted.
+    q = np.maximum.accumulate(q, axis=1)
+    F = np.array([np.interp(threshold, row, GRID, left=GRID[0], right=GRID[-1])
+                  for row in q])
+    return 1.0 - F
 
 
 def predictive_mean(name: str, Xtr, ytr, Xte, seed: int, n_est: int = 1) -> np.ndarray:

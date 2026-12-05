@@ -38,6 +38,8 @@ Sections are in the order they were written, grouped here by part of the thesis.
   size, the default ensemble with two more tables and the repairs' loss at 10 000 rows,
   each with its outcome; TabICLv2 at its default ensemble, 28.10.2026, with its
   outcome; TabPFN-V3 without its target transform, 28.10.2026, with its outcome.
+- Side question, 2.11.2026: exceeding a threshold, Laya against the predictive
+  distributions, `exceedance_laya.py`, with its outcome; the few_shot arm is not run yet.
 - Corrections of 1.10.2026: the sd shift quoted for freMTPL2sev, the fine-tuning protocol
   and MEPS_2016_TOTEXP. Thread count, 15.9.2026.
 - Outside the thesis: `architecture_tabdpt.py`, `architecture_tabfm.py`,
@@ -3189,4 +3191,54 @@ the generator one binary feature carries the whole segment, the easiest case. On
 insurance tables cclip neither gains nor loses against clip_200, so there the method adds
 nothing yet. It does not change the comparison with log, which stays lower at 0.99 on
 both designs. One member on the draws of 1.10.2026; eight members were not run.
+```
+
+## Exceeding a threshold: Laya against the predictive distributions, 2.11.2026
+
+From the docstring of `experiments/side/exceedance_laya.py`, as written before the run.
+
+```text
+Predictions, written on 2.11.2026 before any run, drafted with Claude; to be changed
+before the first run, not after it:
+
+  1. Laya zero_shot: AUC between 0.45 and 0.58 at both levels and Brier skill below 0.
+     Its model card puts zero-shot accuracy below the majority class and calls the
+     checkpoint over-confident.
+  2. Laya platt: Brier skill within +-0.01 of 0. A monotone map cannot move the AUC.
+  3. Laya few_shot: AUC below 0.60.
+  4. TabPFN-V3 and TabICLv2: AUC above Laya zero_shot at both levels and Brier skill of
+     at least 0 at 0.9. At 0.99 the skill is within +-0.02 of 0, with about ten context
+     rows above t.
+  5. GBM: Brier skill at 0.9 not above the better of the two foundation models.
+```
+
+## Exceeding a threshold, outcome, 2.11.2026
+
+The few_shot arm (prediction 3) has not been run; its outcome will be appended here.
+
+```text
+Outcome, 2.11.2026, five seeds at N_FIT = N_TEST = 1000 (`exceedance_tfm.csv`,
+`exceedance_laya.csv`). Median over seeds, Brier skill / AUC:
+
+                    level 0.9          level 0.99
+    TabPFN-V3       -0.003 / 0.590     -0.001 / 0.569
+    TabICLv2        -0.005 / 0.568     -0.034 / 0.528
+    GBM             -0.128 / 0.529     -0.066 / 0.423
+    Laya zero_shot  -0.210 / 0.445     -3.324 / 0.459
+    Laya platt      +0.002 / 0.555     -0.004 / 0.459
+
+  1. Holds for the skill, fails narrowly for the AUC at 0.9: 0.407 to 0.448, below 0.5
+     in all five seeds. Laya's mean P(yes) is 0.16 to 0.21 at t near 3,000 EUR and 0.13
+     to 0.25 at t of 11,500 to 30,000 EUR, so the amount in the question barely moves
+     the answer.
+  2. Holds, every seed within 0.005 of 0. The second sentence was wrong: the logistic
+     fit may take a negative slope, and at 0.9 it did in every seed, so there platt's AUC
+     is 1 minus zero_shot's. Recalibrated, Laya says the base rate.
+  3. Not run.
+  4. Holds for the AUC, fails for the skill: both are just below 0 at 0.9, and TabICLv2
+     is at -0.034 at 0.99. No model is clearly above the base rate on this table.
+  5. Holds.
+
+One table, so the seeds are one unit; at 0.99 each AUC rests on about ten test rows
+above t.
 ```

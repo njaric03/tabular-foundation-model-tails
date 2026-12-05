@@ -21,7 +21,7 @@ from common import files, paths
 # Model packages plus the numerical stack, whose major versions differ between venvs.
 PACKAGES = ["numpy", "pandas", "scipy", "scikit-learn", "torch", "tabpfn",
             "tabicl", "tabdpt", "tabfm", "exaone-tabular", "xgboost", "catboost",
-            "causilo", "limix"]
+            "causilo", "limix", "laya", "transformers"]
 
 # Distribution names that differ from the PACKAGES spelling. PACKAGES also names the
 # column (`v_exaone_tabular`), and renaming a column would break the header, so the
@@ -55,7 +55,9 @@ ENV_KNOBS = ["MODELS", "MODEL", "SEEDS", "N_EST", "XI", "DOSES", "DOSE_MODE",
              "TABPFN_DEVICE",
              "K_SHARES",
              # every TabPFN member on the untransformed target when `none`, 28.10.2026
-             "TABPFN_Y"]
+             "TABPFN_Y",
+             # Laya, 2.11.2026: labelled rows in the few-shot state, and the device
+             "K_SHOT", "LAYA_DEVICE"]
 
 COLUMNS = (["utc", "output", "script", "git_sha", "git_dirty", "python",
             "platform", "venv"]

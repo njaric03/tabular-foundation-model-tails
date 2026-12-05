@@ -161,6 +161,16 @@ def load(name, ids=None, positive_only=False):
     return X, y
 
 
+def frame(name):
+    """The raw columns behind `load(name)`, with their names and categories, in the same
+    row order, for a model that reads rows as text. Only freMTPL2sev so far."""
+    if name != "freMTPL2sev":
+        raise NotImplementedError(f"{name}: no raw frame; only freMTPL2sev has one")
+    X, y = _load_fremtpl2()
+    ok = np.isfinite(y)
+    return X[ok].reset_index(drop=True), y[ok]
+
+
 @functools.lru_cache(maxsize=1)
 def load_cached(name, positive_only=False):
     """`load`, remembering the last table, for loops that visit one dataset at a time.
