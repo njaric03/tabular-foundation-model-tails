@@ -7,6 +7,7 @@ name = "tfm-tails"
 version = "1.0.0"
 description = "Upper-tail behaviour of the predictive distribution in tabular foundation models"
 requires-python = ">=3.10"
+license = {text = "MIT"}
 dependencies = ["numpy", "pandas", "scipy", "scikit-learn"]
 
 # The model packages are not dependencies: TabDPT, TabFM and EXAONE need mutually
