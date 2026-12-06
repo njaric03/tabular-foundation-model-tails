@@ -9,6 +9,10 @@
 #     sh run/models_2612.sh kumo
 #     sh run/models_2612.sh tababax
 #     sh run/models_2612.sh causilo15
+#     sh run/models_2612.sh tabpfn4
+#
+# TabPFN-4 runs on Prior Labs' servers through tabpfn-client (venv-tabpfn4), after
+# tabpfn_client.init() stored the login; it gets the dose curve on the generator only.
 set -x
 export OMP_NUM_THREADS=6 MKL_NUM_THREADS=6
 COMMON="XI=0.7,0.9 SEEDS=20 N_TRAIN=2000 N_TEST=900 CLIP_C=200 ARMS=raw,clip,log"
@@ -35,8 +39,12 @@ causilo15)
   PY=${PY:-venv-causilo15/Scripts/python.exe}
   PY=$PY MODELS=Causilo-1.5 TAG=causilo15 sh run/new_models.sh
   ;;
+tabpfn4)
+  PY=${PY:-venv-tabpfn4/Scripts/python.exe}
+  dose TabPFN-4 tabpfn4
+  ;;
 *)
-  echo "usage: sh run/models_2612.sh kumo|tababax|causilo15" >&2
+  echo "usage: sh run/models_2612.sh kumo|tababax|causilo15|tabpfn4" >&2
   exit 2
   ;;
 esac

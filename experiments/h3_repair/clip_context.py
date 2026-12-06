@@ -109,7 +109,7 @@ ARMS = [(v, c) for v, c in ARMS if v in ARM_NAMES]
 def fit_predict(X, y, Xte, seed, n_est):
     """Quantiles in the fitted target's units, and the raw-space borders. A model without
     a grid (TabICLv2, added 28.10.2026) has none; its two border columns stay blank."""
-    if not MODEL.startswith("TabPFN"):
+    if not models.local_tabpfn(MODEL):
         return models.quantiles(MODEL, X, y, Xte, seed=seed, levels=LEVELS, n_est=n_est), None
     m = models.tabpfn_regressor(MODEL, seed, n_est)
     m.fit(X, y)

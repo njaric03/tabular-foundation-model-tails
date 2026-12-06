@@ -60,6 +60,8 @@ SUPPORTED = ["GBM", "XGB", "CB", "TabICLv2", "TabPFN-V3", "TabPFN-v2.5",
              "TabPFN-v3.5", "TabPFN-v3.5-Fast", "Causilo", "LimiX-2",
              # December 2026, TabArena v0.1.9.21: two 999-quantile heads
              "Kumo-Tabular", "TabAbax", "Causilo-1.5",
+             # through Prior Labs' API only, its weights are not released
+             "TabPFN-4",
              # a decision model with no numeric output, in `exceedance` only
              "Laya"] + NANOTABPFN + TABICL_FT
 
@@ -79,6 +81,14 @@ CATEGORICAL_INDICES: list = []
 TABPFN_Y = env.text("TABPFN_Y", "default")
 if TABPFN_Y not in ("default", "none"):
     raise ValueError(f"TABPFN_Y={TABPFN_Y!r}: expected default or none")
+
+
+API_MODELS = {"TabPFN-4"}
+
+
+def local_tabpfn(name: str) -> bool:
+    """True for a TabPFN generation whose weights run here, False for one behind an API."""
+    return name.startswith("TabPFN") and name not in API_MODELS
 
 
 def parse_list(value: str) -> list[str]:
@@ -183,7 +193,11 @@ def quantiles(name: str, Xtr, ytr, Xte, seed: int, levels, n_est: int = 1) -> np
         return np.asarray(m.predict(Xte, output_type="quantiles", alphas=levels),
                           dtype=float)
 
-    if name.startswith("TabPFN"):
+    if name == "TabPFN-4":
+        from common.adapters import tabpfn_api
+        return tabpfn_api.quantiles(name, Xtr, ytr, Xte, seed, levels, n_est)
+
+    if local_tabpfn(name):
         m = tabpfn_regressor(name, seed, n_est)
         m.fit(Xtr, ytr)
         return tabpfn_quantiles(m, Xte, levels)
@@ -321,7 +335,7 @@ def predictive_mean(name: str, Xtr, ytr, Xte, seed: int, n_est: int = 1) -> np.n
         return tababax.mean(Xtr, ytr, Xte, seed, n_est)
     if name == "TabICLv2" or name in TABICL_FT:
         m = tabicl_regressor(seed, n_est, name)
-    elif name.startswith("TabPFN"):
+    elif local_tabpfn(name):
         m = tabpfn_regressor(name, seed, n_est)
     else:
         return mean(name, Xtr, ytr, Xte, seed, n_est)

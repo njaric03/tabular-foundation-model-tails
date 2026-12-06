@@ -61,7 +61,7 @@ def quantiles(variant, name, X, y, Xte, seed):
             scaler.scale_ = np.full_like(np.asarray(scaler.scale_, dtype=float), new)
             ratio = new / old
         return np.asarray(m.predict(Xte, output_type="quantiles", alphas=LEVELS)), ratio
-    if name.startswith("TabPFN"):
+    if models.local_tabpfn(name):
         m = models.tabpfn_regressor(name, seed, N_EST)
         m.fit(X, y)
         if variant == "robust":
