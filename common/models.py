@@ -21,6 +21,7 @@ SYNONYMS = {
     "TabPFNv2": "TabPFN-v2.5", "TabICL": "TabICLv2",
     "GradientBoosting": "GBM", "XGBoost": "XGB", "CatBoost": "CB",
     "TabPFN-3.5": "TabPFN-v3.5", "TabPFN-3.5-Fast": "TabPFN-v3.5-Fast",
+    "Kumo": "Kumo-Tabular", "KumoTabular": "Kumo-Tabular",
 }
 
 # TabPFN generations other than V3, selected through `model_path`; 8.4.0 ships them.
@@ -57,6 +58,8 @@ TABICL_FT_DIR = ".cache/tfmp/tabicl_ft"
 SUPPORTED = ["GBM", "XGB", "CB", "TabICLv2", "TabPFN-V3", "TabPFN-v2.5",
              "TabPFN-v2.6", "EXAONE", "TabDPT", "TabFM",
              "TabPFN-v3.5", "TabPFN-v3.5-Fast", "Causilo", "LimiX-2",
+             # December 2026, TabArena v0.1.9.21: two 999-quantile heads
+             "Kumo-Tabular", "TabAbax", "Causilo-1.5",
              # a decision model with no numeric output, in `exceedance` only
              "Laya"] + NANOTABPFN + TABICL_FT
 
@@ -146,13 +149,21 @@ def quantiles(name: str, Xtr, ytr, Xte, seed: int, levels, n_est: int = 1) -> np
         m.fit(Xtr, ytr)
         return np.asarray(exaone.quantiles(m, Xte, levels), dtype=float)
 
-    if name == "Causilo":
+    if name in ("Causilo", "Causilo-1.5"):
         from common.adapters import causilo
-        return causilo.quantiles(Xtr, ytr, Xte, seed, levels, n_est)
+        return causilo.quantiles(Xtr, ytr, Xte, seed, levels, n_est, name=name)
 
     if name == "LimiX-2":
         from common.adapters import limix
         return limix.quantiles(Xtr, ytr, Xte, seed, levels, n_est)
+
+    if name == "Kumo-Tabular":
+        from common.adapters import kumo
+        return kumo.quantiles(Xtr, ytr, Xte, seed, levels, n_est)
+
+    if name == "TabAbax":
+        from common.adapters import tababax
+        return tababax.quantiles(Xtr, ytr, Xte, seed, levels, n_est)
 
     if name == "TabDPT":
         # The bin head is read from one forward pass. Accepting n_est > 1 would put
@@ -296,12 +307,18 @@ def predictive_mean(name: str, Xtr, ytr, Xte, seed: int, n_est: int = 1) -> np.n
     Xtr, Xte = np.asarray(Xtr, float), np.asarray(Xte, float)
     ytr = np.asarray(ytr, float)
 
-    if name == "Causilo":
+    if name in ("Causilo", "Causilo-1.5"):
         from common.adapters import causilo
-        return causilo.mean(Xtr, ytr, Xte, seed, n_est)
+        return causilo.mean(Xtr, ytr, Xte, seed, n_est, name=name)
     if name == "LimiX-2":
         from common.adapters import limix
         return limix.mean(Xtr, ytr, Xte, seed, n_est)
+    if name == "Kumo-Tabular":
+        from common.adapters import kumo
+        return kumo.mean(Xtr, ytr, Xte, seed, n_est)
+    if name == "TabAbax":
+        from common.adapters import tababax
+        return tababax.mean(Xtr, ytr, Xte, seed, n_est)
     if name == "TabICLv2" or name in TABICL_FT:
         m = tabicl_regressor(seed, n_est, name)
     elif name.startswith("TabPFN"):

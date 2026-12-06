@@ -13,10 +13,25 @@ two outermost quantiles (`quantiles.py`), which is xi = 0, as in TabICL. The 0.9
 here is the last native level, so no extrapolation enters.
 
     Q = causilo.quantiles(Xtr, ytr, Xte, seed=7000, levels=[0.5, 0.99])
+
+Causilo 1.5 (25.11.2026) needs torch 2.13 and lives in venv-causilo15. It is written as
+`Causilo-1.5`, so its rows never mix with 1.0.3's under one name; `check` refuses a venv
+whose package does not match the name.
 """
 from __future__ import annotations
 
 import numpy as np
+
+
+# Model name -> the package version prefix it must run under.
+VERSIONS = {"Causilo": "1.0.", "Causilo-1.5": "1.5."}
+
+
+def check(name: str) -> None:
+    from importlib.metadata import version
+    v = version("causilo")
+    if not v.startswith(VERSIONS[name]):
+        raise RuntimeError(f"{name} needs causilo {VERSIONS[name]}x; this venv has {v}")
 
 
 def create(seed: int, n_est: int = 1, device: str = "cpu"):
@@ -26,16 +41,18 @@ def create(seed: int, n_est: int = 1, device: str = "cpu"):
     return CausiloRegressor(n_estimators=n_est, random_state=seed, device=device)
 
 
-def quantiles(Xtr, ytr, Xte, seed, levels, n_est=1) -> np.ndarray:
+def quantiles(Xtr, ytr, Xte, seed, levels, n_est=1, name="Causilo") -> np.ndarray:
     """(n_test, len(levels)) on the original target scale."""
+    check(name)
     m = create(seed, n_est)
     m.fit(np.asarray(Xtr, float), np.asarray(ytr, float))
     return np.asarray(m.predict(np.asarray(Xte, float), output_type="quantiles",
                                 quantiles=list(levels)), dtype=float)
 
 
-def mean(Xtr, ytr, Xte, seed, n_est=1) -> np.ndarray:
+def mean(Xtr, ytr, Xte, seed, n_est=1, name="Causilo") -> np.ndarray:
     """(n_test,) the package's own mean, the average of its 999 quantiles."""
+    check(name)
     m = create(seed, n_est)
     m.fit(np.asarray(Xtr, float), np.asarray(ytr, float))
     return np.asarray(m.predict(np.asarray(Xte, float)), dtype=float)
