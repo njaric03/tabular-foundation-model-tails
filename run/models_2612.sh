@@ -40,8 +40,12 @@ causilo15)
   PY=$PY MODELS=Causilo-1.5 TAG=causilo15 sh run/new_models.sh
   ;;
 tabpfn4)
+  # 12,000 credits per call regardless of members, monthly limit 5M: eight members
+  # only and no log arm, 320 calls (chosen 6.12.2026).
   PY=${PY:-venv-tabpfn4/Scripts/python.exe}
-  dose TabPFN-4 tabpfn4
+  XI=0.7,0.9 SEEDS=20 N_TRAIN=2000 N_TEST=900 CLIP_C=200 ARMS=raw,clip MODEL=TabPFN-4 \
+    SD_SHIFTS=1,4,20,50 N_EST=8 OUTPUT=clip_context_dose_tabpfn4_nest8.csv \
+    $PY -u experiments/h3_repair/clip_context.py
   ;;
 *)
   echo "usage: sh run/models_2612.sh kumo|tababax|causilo15|tabpfn4" >&2
