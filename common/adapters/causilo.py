@@ -22,7 +22,6 @@ from __future__ import annotations
 
 import numpy as np
 
-
 # Model name -> the package version prefix it must run under.
 VERSIONS = {"Causilo": "1.0.", "Causilo-1.5": "1.5."}
 
