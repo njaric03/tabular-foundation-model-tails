@@ -30,11 +30,20 @@ TABLE = [
     ('TabDPT', ['TabDPT'], 'dopunska provera'),
     ('LimiX-2', ['LimiX-2'], 'dopunska provera'),
     ('Causilo', ['Causilo'], 'dopunska provera'),
+    # Added to TabArena from September to November 2026, measured 6 and 7.12.2026
+    # (run/models_2612.sh). TabPFN-4 has no weights to download: the hosted model, one day.
+    ('Kumo-Tabular', ['Kumo-Tabular'], 'dopunska provera'),
+    ('TabAbax', ['TabAbax'], 'dopunska provera'),
+    ('Causilo 1.5', ['Causilo-1.5'], 'dopunska provera'),
+    ('TabPFN-4', ['TabPFN-4'], r'dopunska provera; samo API (\texttt{v4\_default}), '
+                               'mereno 6.12.2026, samo kriva doze'),
 ]
 PACKAGE = {'TabPFN-V3': 'tabpfn', 'TabPFN-v3.5': 'tabpfn', 'TabPFN-v2.5': 'tabpfn',
            'TabPFN-v2.6': 'tabpfn', 'TabICLv2': 'tabicl', 'GBM': 'scikit_learn',
            'XGB': 'xgboost', 'CB': 'catboost', 'EXAONE': 'exaone_tabular',
-           'TabDPT': 'tabdpt', 'LimiX-2': 'limix', 'Causilo': 'causilo'}
+           'TabDPT': 'tabdpt', 'LimiX-2': 'limix', 'Causilo': 'causilo',
+           'Kumo-Tabular': 'structured_data_models', 'TabAbax': 'tababax',
+           'Causilo-1.5': 'causilo', 'TabPFN-4': 'tabpfn_client'}
 # Rows of table 3.1 that hold two models get one row each in appendix A.
 LABEL = {'XGB': 'XGBoost', 'CB': 'CatBoost', 'TabPFN-v2.5': 'TabPFN-2.5',
          'TabPFN-v2.6': 'TabPFN-2.6'}
@@ -54,7 +63,8 @@ def latex(data):
                       for name in ('provenance.csv', 'provenance_tfmp.csv')])
     prov['stem'] = prov.output.astype(str).str.split('/').str[-1].str.replace(
         r'\.csv$', '', regex=True)
-    lines = [r'\begin{tabular}{@{}l l l l@{}}', r'\toprule',
+    # The role wraps: TabPFN-4's says where and when it was measured.
+    lines = [r'\begin{tabular}{@{}l >{\raggedright\arraybackslash}p{5.6cm} l l@{}}', r'\toprule',
              r'Model & Uloga & Članova ansambla & Poglavlja \\', r'\midrule']
     versions = [r'\begin{tabular}{@{}l l l l l@{}}', r'\toprule',
                 r'Model & Paket & Poglavlje 4 & Poglavlje 5 & Poglavlje 6 \\', r'\midrule']

@@ -37,7 +37,14 @@ def generator_law(d):
 FILES = {("V3", 1): "clip_context_dose_v3_nest1.csv",
          ("V3", 8): "clip_context_dose_v3_nest8.csv",
          ("3.5", 1): "clip_context_dose_tabpfn35_nest1.csv",
-         ("3.5", 8): "clip_context_dose_tabpfn35_nest8.csv"}
+         ("3.5", 8): "clip_context_dose_tabpfn35_nest8.csv",
+         # Measured 6 and 7.12.2026 (run/models_2612.sh) with no prediction: these join
+         # the table under the generator's law below and no verdict.
+         ("Kumo", 1): "clip_context_dose_kumo_nest1.csv",
+         ("Kumo", 8): "clip_context_dose_kumo_nest8.csv",
+         ("TabAbax", 1): "clip_context_dose_tababax_nest1.csv",
+         ("TabAbax", 8): "clip_context_dose_tababax_nest8.csv",
+         ("TabPFN-4", 8): "clip_context_dose_tabpfn4_nest8.csv"}
 
 
 def load(name):
@@ -109,7 +116,7 @@ def main():
             cells.append(f"{col} " + " / ".join(f"{rise(w, s).median():+.1%}"
                                                 for s in (4.0, 20.0, 50.0)))
         r = arm(wide(g, "epb99"), 50.0, "clip", "raw")
-        print(f"  {k[0]:4s} x{k[1]}  " + "   ".join(cells)
+        print(f"  {k[0]:8s} x{k[1]}  " + "   ".join(cells)
               + f"   clip_200 at 0.99, shift 50: {r.median():+.1%}")
 
 

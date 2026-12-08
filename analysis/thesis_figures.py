@@ -24,7 +24,16 @@ from matplotlib.transforms import blended_transform_factory
 
 from common import tables
 from analysis.dose_ensemble import generator_law
-from analysis.supplement_figures import GREY, INK, LABELS, ORDER, TFM, load_natural
+from analysis.supplement_figures import (
+    DECEMBER,
+    GREY,
+    INK,
+    LABELS,
+    ORDER,
+    TFM,
+    dose_new_models,
+    load_natural,
+)
 from analysis.tabpfn_y import leverage_measures, loss_measures
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -562,6 +571,8 @@ def natural():
     cap = cap.assign(value=cap.pb99 / raw.reindex(cap.index) - 1).reset_index()
     data = pd.concat([ratio.assign(panel='ratio'), cap.assign(panel='cap')])[
         ['panel', 'model', 'bin', 'repeat', 'value']]
+    # The December models stay out of this figure of chapter 5; appendix C has them.
+    data = data[~data.model.isin(DECEMBER)]
     models = [m for m in ORDER if m in set(data.model)]
     labels = [LABELS[m] + ('' if m in TFM else ' (kontrola)') for m in models]
     fig, axes = plt.subplots(1, 2, figsize=(6.8, 4.3), sharey=True, layout='constrained')
@@ -611,3 +622,6 @@ if __name__ == '__main__':
     natural()
     dose()
     dose('en')
+    # The December models, for appendix C; the README has the English one.
+    fig, data = dose_new_models('sr')
+    save(fig, 'doza_novi_modeli', data)

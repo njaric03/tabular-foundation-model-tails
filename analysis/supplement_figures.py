@@ -21,6 +21,11 @@ TFM = ['TabPFN-v2.5', 'TabPFN-v2.6', 'TabPFN-V3', 'TabICLv2', 'EXAONE', 'TabDPT'
 NEW = {'TabPFN-v3.5': 'clip_context_real_tabpfn35.csv',
        'Causilo': 'clip_context_real_causilo.csv',
        'LimiX-2': 'clip_context_real_limix2.csv'}
+# Models TabArena added by November 2026, measured 6 and 7.12.2026 (run/models_2612.sh).
+DECEMBER = {'Kumo-Tabular': 'clip_context_real_kumo.csv',
+            'TabAbax': 'clip_context_real_tababax.csv',
+            'Causilo-1.5': 'clip_context_real_causilo15.csv'}
+NEW.update(DECEMBER)
 NEW = {m: f for m, f in NEW.items() if (RESULTS / f).exists()}
 TFM += list(NEW)
 ORDER = TFM + ['GBM', 'XGB', 'CB']
@@ -38,7 +43,8 @@ PERCENTILES = ['Median', '90th', '99th', '99.9th']
 LABELS = {'TabPFN-v2.5': 'TabPFN-2.5', 'TabPFN-v2.6': 'TabPFN-2.6',
           'TabPFN-V3': 'TabPFN-3', 'TabICLv2': 'TabICLv2', 'EXAONE': 'EXAONE-Tabular',
           'TabDPT': 'TabDPT', 'TabPFN-v3.5': 'TabPFN-3.5', 'Causilo': 'Causilo',
-          'LimiX-2': 'LimiX-2', 'GBM': 'Scikit-learn GBM', 'XGB': 'XGBoost',
+          'LimiX-2': 'LimiX-2', 'Kumo-Tabular': 'Kumo-Tabular', 'TabAbax': 'TabAbax',
+          'Causilo-1.5': 'Causilo 1.5', 'GBM': 'Scikit-learn GBM', 'XGB': 'XGBoost',
           'CB': 'CatBoost'}
 plt.rcParams.update({'font.family': 'serif', 'font.serif': ['STIXGeneral'],
                      'mathtext.fontset': 'stix', 'font.size': 11,
@@ -188,7 +194,94 @@ def synthetic():
     save(fig, 'synthetic_capping')
 
 
+# The dose curve of the December models. They have a figure of their own: beside the four
+# panels of TabPFN-3 and TabPFN-3.5 (figures/dose_by_configuration.png) three more columns
+# would not be readable at the page width. TabPFN-4 ran at eight members only.
+DOSE_NEW = {('Kumo-Tabular', 1): 'clip_context_dose_kumo_nest1.csv',
+            ('Kumo-Tabular', 8): 'clip_context_dose_kumo_nest8.csv',
+            ('TabAbax', 1): 'clip_context_dose_tababax_nest1.csv',
+            ('TabAbax', 8): 'clip_context_dose_tababax_nest8.csv',
+            ('TabPFN-4', 8): 'clip_context_dose_tabpfn4_nest8.csv'}
+DOSE_NEW_TEXT = {
+    'en': dict(one='1 member', eight='8 members (default)', level='{} level', sep='.',
+               api='TabPFN-4 (API)',
+               x='Context sd multiplied by one added row (median over 40 tasks)',
+               y='Change in expected pinball loss over the clean context'),
+    'sr': dict(one='1 član', eight='8 članova (podrazumevano)', level='nivo {}', sep=',',
+               api='TabPFN-4 (API)',
+               x='Koliko puta jedan dodat red povećava standardnu devijaciju ciljnih '
+                 'vrednosti konteksta',
+               y='Promena očekivanog gubitka; 0 % = isti kao na čistom'),
+}
+
+
+def dose_new_models(lang='en'):
+    """Median rise of raw's expected loss over the clean context by the sd shift, under
+    the generator's law, for the December models. Returns the figure and its values."""
+    from analysis.dose_ensemble import generator_law
+    text = DOSE_NEW_TEXT[lang]
+    shifts = [1.0, 4.0, 20.0, 50.0]
+    records = []
+    for (model, n), name in DOSE_NEW.items():
+        d = pd.read_csv(RESULTS / name)
+        d = generator_law(d[(d.reason.fillna('') == '') & (d.variant == 'raw')])
+        for tag, level in (('99', .99), ('999', .999)):
+            w = d.pivot_table(index=['xi', 'seed'], columns='sd_shift_target',
+                              values=f'epb{tag}')
+            assert list(w.columns) == shifts and len(w) == 40 and not w.isna().any().any()
+            for s in shifts:
+                rel = w[s] / w[1.0] - 1
+                records.append(dict(model=model, members=n, level=level, shift=s,
+                                    median=rel.median(), tasks=len(rel),
+                                    rises=int((rel > 0).sum())))
+    data = pd.DataFrame(records)
+    models = ['Kumo-Tabular', 'TabAbax', 'TabPFN-4']
+    fig, axes = plt.subplots(2, 3, figsize=(6.5, 4.2), sharex=True, sharey='row',
+                             layout='constrained')
+    styles = {1: dict(color=ORANGES[-1], ls='-', marker='o', label=text['one']),
+              8: dict(color=SLATE, ls='--', marker='s', label=text['eight'])}
+    for r, level in enumerate((.99, .999)):
+        for c, model in enumerate(models):
+            ax = axes[r, c]
+            for n, style in styles.items():
+                p = data[(data.model == model) & (data.members == n) & (data.level == level)]
+                if p.empty:
+                    continue
+                ax.plot(range(len(shifts)), p['median'], lw=2, ms=6,
+                        label=style['label'] if r == 0 and c == 0 else None,
+                        **{k: v for k, v in style.items() if k != 'label'})
+            # One label per panel, from eight members: where one member was run its end
+            # point lies within a point of it.
+            end = data[(data.model == model) & (data.members == 8) & (data.level == level)
+                       ]['median'].iloc[-1]
+            label = f'{100 * end:+.0f}'.replace('.', text['sep']) + (' %' if lang == 'sr'
+                                                                     else '%')
+            ax.annotate(label, (len(shifts) - 1, end), xytext=(7, 0),
+                        textcoords='offset points', va='center', fontsize=9, color=SLATE)
+            ax.axhline(0, color=INK, lw=.9, zorder=0)
+            ax.grid(axis='y', color='#E4E4E4', lw=.5, zorder=0)
+            ax.set_yticks([0, .02, .04, .06] if level == .99 else [0, .2, .4])
+            ax.yaxis.set_major_formatter(PercentFormatter(1, decimals=0))
+            if r == 0:
+                ax.set_title(text['api'] if model == 'TabPFN-4' else model, fontsize=11,
+                             loc='left', color=INK)
+            if c == 0:
+                shown = str(level).replace('.', ',') if lang == 'sr' else str(level)
+                ax.set_ylabel(text['level'].format(shown))
+        axes[1, 0].set_xticks(range(len(shifts)), ['1×', '4×', '20×', '50×'])
+        axes[1, 0].set_xlim(-.2, len(shifts) - .1)
+    axes[0, 0].set_ylim(-.012, .08)
+    axes[1, 0].set_ylim(-.1, .56)
+    fig.legend(loc='outside upper center', ncol=2)
+    fig.supxlabel(text['x'], fontsize=10.5)
+    fig.supylabel(text['y'], fontsize=10.5)
+    return fig, data
+
+
 if __name__ == '__main__':
     synthetic()
     natural()
+    fig, data = dose_new_models()
+    data.to_csv(DATA / 'dose_new_models.csv', index=False)
+    save(fig, 'dose_new_models')
     print(f'Figures and plotted data written to {OUT}')

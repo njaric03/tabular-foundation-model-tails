@@ -153,10 +153,69 @@ def h3():
           "the calibration rows are new clean information")
 
 
+def december():
+    """The models TabArena added by November 2026 (analysis/models_2026_12.py). A part of
+    its own, so no number of the three parts above moves."""
+    from analysis import models_2026_12 as dec
+    part = "Modeli iz decembra 2026"
+    note = "one member; measured 6-7.12.2026, no prediction recorded"
+    new = dec.DECEMBER[:3]
+    a = dec.h1()
+    for m in new:
+        claim(part, f"{m}: scale / shape share, seeds with the scale closer",
+              f"{a.scale[m]:.3f} / {a['shape'][m]:.3f}, {a.seeds[m]}",
+              "scale_of_x_*.csv, shape_of_x_*.csv", note)
+    mx = dec.influence_max(0.7)
+    implied, q99 = dec.influence_sd(0.7)
+    for m in new + ["Causilo"]:
+        claim(part, f"{m}: one row at dose 100 on the maximum, xi 0.7, local Q(0.99)",
+              pct(mx.q99[m], 0), "h2_leverage/influence_*.csv",
+              f"5 seeds, from {pct(mx.q99_min[m], 0)} to {pct(mx.q99_max[m], 0)}")
+        claim(part, f"{m}: sd dose, true xi 0.7, implied xi clean / at shift 50; "
+              "local Q(0.99) at shift 50",
+              f"{implied.clean[m]:.2f} / {implied[50.0][m]:.2f}; {pct(q99[50.0][m], 0)}",
+              "h2_leverage/influence_sd_*.csv", "5 seeds, one member")
+    n = dec.natural()
+    for m in new:
+        claim(part, f"{m}: freMTPL2sev, Q(0.99) kept over removed; clip_200 at 0.99 / 0.999",
+              f"{n.kept[m]:.2f}; {pct(n.pb99[m])} ({n.pb99_wins[m]}/{n.pb99_n[m]}) / "
+              f"{pct(n.pb999[m])} ({n.pb999_wins[m]}/{n.pb999_n[m]})",
+              "h3_repair/clip_context_real_*.csv",
+              "subsamples sharing few distinct largest claims; " + note)
+    u, _ = dec.unit_error()
+    for m in new:
+        claim(part, f"{m}: unit error, 0.99 cost / after clip_200; 0.999 clip against error",
+              f"{pct(u.err99[m], 2)} / {pct(u.cap99[m], 2)}; {pct(u.cap999[m])}",
+              "h3_repair/unit_error_real_*.csv",
+              f"{u.runs[m]} runs on seven tables; the error raises the 0.99 loss in "
+              f"{u.err99_up[m]}; at 0.999 the cap is below in {u.cap999_lower[m]}, equal in "
+              f"{u.cap999_equal[m]}, above in {u.cap999_higher[m]}")
+    d = dec.dose()
+    for (m, k), r in d.iterrows():
+        if m not in dec.DECEMBER:
+            continue
+        claim(part, f"{m} at {k} member(s), sd shift 50: tasks where the 0.999 loss rises; "
+              "rise at 0.99 / 0.999; clip_200 against raw at 0.99 / 0.999",
+              f"{int(r.rises)}/{int(r.tasks)}; {pct(r.rise99)} / {pct(r.rise999)}; "
+              f"{pct(r.clip99)} / {pct(r.clip999)}", f"h3_repair/{dec.DOSE[(m, k)]}",
+              "expected loss under the generator's law; no prediction, the count is "
+              "descriptive" + ("; hosted v4_default over the API, 6.12.2026, no log arm"
+                               if m == "TabPFN-4" else ""))
+    g = dec.members_gap()
+    for m in g.index:
+        claim(part, f"{m}: eight members against one on the same cells, median absolute "
+              "difference of Q(0.999) / of the expected 0.999 loss",
+              f"{pct(g.q999[m], 2)} / {pct(g.epb999[m], 2)}".replace("+", ""),
+              ", ".join(dec.PAIRS[m]),
+              f"{int(g.cells[m])} cells, none identical" if g.identical[m] == 0
+              else f"{int(g.cells[m])} cells, {int(g.identical[m])} identical")
+
+
 def main():
     h1()
     h2()
     h3()
+    december()
     led = pd.DataFrame(LEDGER)
     out = ROOT / "thesis/notes"
     out.mkdir(parents=True, exist_ok=True)
