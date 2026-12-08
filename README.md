@@ -34,7 +34,8 @@ eight).
 
 On ten samples of the freMTPL2sev insurance claims, each with one dominant claim,
 capping lowered the 99th-percentile loss in most samples for every model. TabDPT
-improved in **7 of 10**; the other models improved in **9 or 10**. These are selected
+improved in **7 of 10**; the other models measured by October improved in **9 or 10**.
+These are selected
 samples from one dataset; the results do not establish that capping helps on every new
 task.
 
@@ -42,6 +43,20 @@ The figure includes LimiX-2 and Causilo, released in September 2026 and first an
 on the TabArena leaderboard of 28 September. Like the models measured before, both
 standardise the target by its mean and standard deviation; one added row moves their
 upper quantiles ([notebook](analysis/models_2026_09.ipynb)).
+
+Four models that entered TabArena by November 2026 were measured on 6 and 7 December as
+supplementary checks, with no prediction recorded (`analysis/models_2026_12.py`). TabPFN-4,
+reachable only through its vendor's API, is more sensitive at the 99.9th percentile than
+its predecessors at the same default of eight members: the added row raises its expected
+loss there in 40 of 40 tasks, by a median 46%, against 7% for TabPFN-3 and 9% for
+TabPFN-3.5, and capping takes 32% back. For Kumo-Tabular and TabAbax the row costs
+nothing at the 99.9th percentile in expectation, so capping only costs there (2 to 7%),
+yet a row of that size moves their predicted 99th percentile near its own features by -13%
+and +50%: a moved quantile is not a higher loss. At the 99th percentile the row costs them 2% and 6.5%. On the insurance
+samples above capping lowered the 99th-percentile loss in 6 of 10 for Kumo-Tabular, 9 for
+TabAbax and 8 for Causilo 1.5.
+
+![Effect of one extreme context target for the models added in December](figures/dose_new_models.png)
 
 ![Change in 99th-percentile loss after capping insurance claims](figures/natural_capping.png)
 
@@ -134,8 +149,9 @@ the context median plus 200 robust standard deviations (IQR / 1.349). Its main r
 log of the context target, is measured beside it from 21 October 2026. TabPFN-3 and
 TabICLv2 run with one ensemble member unless a result says eight, the package default of
 both. TabPFN v2.5, v2.6
-and 3.5, EXAONE-Tabular, TabDPT, LimiX-2 and Causilo, with CatBoost and XGBoost as further
-tree controls, are supplementary checks.
+and 3.5, EXAONE-Tabular, TabDPT, LimiX-2, Causilo 1.0 and 1.5, Kumo-Tabular, TabAbax and
+TabPFN-4 (through its API only), with CatBoost and XGBoost as further tree controls, are
+supplementary checks.
 
 Pre-training of small models under controlled priors and fine-tuning of TabICLv2 were
 explored and are outside the thesis. Whether the tail failures come from the pre-training
@@ -173,6 +189,11 @@ prior or from the architecture is left to later work.
   loss as well; earlier synthetic numbers at that level are noisy. The expected loss is
   taken under the generator's law, which caps the uniform draw at 1 - 1e-9; the ideal
   GPD would add mass no test set can show, 12.6% of the mean at a tail index of 0.9.
+- TabPFN-4 is a black box behind its vendor's API, measured on one day (6 December
+  2026, `v4_default`): its weights and preprocessing were not seen, only the dose curve at
+  eight members was run, and the hosted model can change without notice.
+- No prediction was recorded for the models measured in December 2026 (Kumo-Tabular,
+  TabAbax, Causilo 1.5, TabPFN-4). Their counts are descriptive and confirm nothing.
 - `crps` and `twcrps` in `common/metrics.py` are twice the plain mean pinball loss over
   the chosen levels, which on an uneven grid is not a quadrature of the CRPS integral. On
   a GPD with known CRPS they miss it by up to 2.5% on the 102 levels where they were used,
@@ -194,6 +215,8 @@ the conditional mean (`mean_attainability`, `truncated_support`, `architecture_*
 `mean_exaone`) and `side/coherence`, `side/credibility`.
 
 - `analysis/thesis_numbers.py` recomputes every number the thesis quotes into one ledger.
+- `analysis/models_2026_12.py` prints the tables of the models measured in December 2026
+  (`run/models_2612.sh`).
 - `common/`: data loading, the generator, model adapters and metrics. Models are built
   only in `common/models.py`.
 - `run/`: the batch commands behind the result files.
@@ -206,7 +229,9 @@ the conditional mean (`mean_attainability`, `truncated_support`, `architecture_*
 - `requirements/`: one frozen environment per group of models, whose torch versions
   conflict: `venv-tfm` (TabPFN 8.4, TabICL 2.1), `venv-tfm9` (TabPFN 9.0, Causilo),
   `venv-tfm9cu` (TabPFN 9.0 with CUDA torch, for TabPFN-3.5 on the GPU), `venv-limix`,
-  `venv-tabdpt`, `venv-tabfm`, `venv-laya` (Laya, for `side/exceedance_laya.py`).
+  `venv-tabdpt`, `venv-tabfm`, `venv-laya` (Laya, for `side/exceedance_laya.py`),
+  `venv-kumo` (Kumo-Tabular), `venv-tababax`, `venv-causilo15` (Causilo 1.5) and
+  `venv-tabpfn4` (tabpfn-client, for TabPFN-4 over the API).
 
 ## Reproduce the figures
 

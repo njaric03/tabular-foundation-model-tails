@@ -3242,3 +3242,11 @@ Outcome, 2.11.2026, five seeds at N_FIT = N_TEST = 1000 (`exceedance_tfm.csv`,
 One table, so the seeds are one unit; at 0.99 each AUC rests on about ten test rows
 above t.
 ```
+
+## Models added to TabArena by November 2026, 6 to 7.12.2026
+
+```
+No prediction was written before these runs (`run/models_2612.sh`: Kumo-Tabular, TabAbax
+and Causilo 1.5 through `run/new_models.sh`, the dose curve for Kumo-Tabular, TabAbax and
+TabPFN-4); every count from them, D1's form of the dose curve included, is descriptive.
+```
