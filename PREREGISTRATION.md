@@ -3250,3 +3250,49 @@ No prediction was written before these runs (`run/models_2612.sh`: Kumo-Tabular,
 and Causilo 1.5 through `run/new_models.sh`, the dose curve for Kumo-Tabular, TabAbax and
 TabPFN-4); every count from them, D1's form of the dose curve included, is descriptive.
 ```
+
+## The quantile readout of `tabpfn` 9.1.0, 10.12.2026
+
+From the docstring of `experiments/side/quantile_readout.py`, written before the run and
+before a smoke run of one cell, drafted with Claude.
+
+```text
+  P1. One member: no reported number moves. The last bar holds a median mass of about
+      4e-6 at every dose (`grid_occupancy.csv`), far below the 1e-3 that Q(0.999) would
+      need to fall into it, and the left tail is never read. Median |change| of q99,
+      q999, epb99 and epb999 below 0.01% in every dose.
+  P2. Eight members: the remap moves at most a little of the safepower members' outer
+      mass. The median change of epb99 and epb999 between the 8.4.0 and 9.1.0 readouts
+      stays under 0.5% at every dose, and the cost of the row at a dose of 20 (epb at
+      20 against 1) and the change of clip against raw each move by under one
+      percentage point.
+  Decision: a headline (the row's cost at 20 or 50, or clip against raw, as a median
+  over seeds) that moves by one percentage point or more is listed for a rerun on a
+  current version.
+```
+
+## The quantile readout of `tabpfn` 9.1.0, outcome, 11.12.2026
+
+```text
+Ten seeds, xi 0.7 and 0.9, doses 1, 20 and 50, raw and clip_200; the same 8.4.0 output
+read four ways (8.4.0, 9.1.0, only the remap, only the icdf).
+`quantile_readout_nest1.csv`, `quantile_readout_nest8.csv`.
+
+                          row cost at 20        clip vs raw at 20
+                          0.99     0.999        0.99     0.999
+  1 member,  8.4.0       +5.27    +5.27        -5.37    -5.72
+  1 member,  9.1.0       +5.27    +5.26        -5.37    -5.71
+  8 members, 8.4.0       +0.54    +3.74        -0.76    -4.51
+  8 members, 9.1.0       +0.54    +3.74        -0.76    -4.50
+
+  P1. Holds. Median |change| at most 0.007% for every quantity and dose; the largest
+      single cell moves q999 by 0.75% and epb999 by 0.04%. The last bar holds 5e-6 of
+      the mass (at most 9e-6) and Q(0.999) never falls in it.
+  P2. Holds. Median change of epb at most 0.002%; every headline at 20 and 50 moves by
+      at most 0.01 percentage points. No rerun is listed.
+
+The replica of the 8.4.0 readout differs from the package's float32 readout by a median
+of 2e-5 of the quantile (at most 1.8% on single rows at 0.999); both readouts above use
+the replica. Not covered: TabPFN-3.5, the per-member target normalisation of 10.0.0,
+and the insurance tables.
+```
