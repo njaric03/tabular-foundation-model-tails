@@ -48,7 +48,18 @@ import numpy as np
 import pandas as pd
 from scipy.special import erfinv
 
-from common import env, generator, leverage, metrics, models, paths, quiet, runner, tables, transforms
+from common import (
+    env,
+    generator,
+    leverage,
+    metrics,
+    models,
+    paths,
+    quiet,
+    runner,
+    tables,
+    transforms,
+)
 
 quiet.silence()
 
@@ -138,8 +149,8 @@ def remap_91(logits, *, frm, to, **_):
 def pooled(m, Xte, new_remap):
     """Pooled bar probabilities and raw-space borders, with the 8.4.0 or 9.1.0 remap, and
     the package's own quantiles."""
-    import torch
     import tabpfn.regressor as reg
+    import torch
     old = reg.translate_probs_across_borders
     if new_remap:
         reg.translate_probs_across_borders = remap_91
