@@ -215,6 +215,7 @@ the conditional mean (`mean_attainability`, `truncated_support`, `architecture_*
 `mean_exaone`) and `side/coherence`, `side/credibility`.
 
 - `analysis/thesis_numbers.py` recomputes every number the thesis quotes into one ledger.
+- `analysis/coverage_table.py` writes the clean-context coverage table of chapter 4.
 - `analysis/models_2026_12.py` prints the tables of the models measured in December 2026
   (`run/models_2612.sh`).
 - `common/`: data loading, the generator, model adapters and metrics. Models are built
