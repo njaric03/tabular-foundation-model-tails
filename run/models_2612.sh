@@ -10,9 +10,13 @@
 #     sh run/models_2612.sh tababax
 #     sh run/models_2612.sh causilo15
 #     sh run/models_2612.sh tabpfn4
+#     sh run/models_2612.sh tabldm
 #
 # TabPFN-4 runs on Prior Labs' servers through tabpfn-client (venv-tabpfn4), after
 # tabpfn_client.init() stored the login; it gets the dose curve on the generator only.
+# Xiaomi-TabLDM (added 17.12.2026) has been on TabArena since September and was missed in
+# the December pass; it runs as Kumo-Tabular does, on CPU, in venv-tabldm. Its weights are
+# gated on the Hub: accept the terms of occams/Xiaomi-TabLDM and log in once first.
 set -x
 export OMP_NUM_THREADS=6 MKL_NUM_THREADS=6
 COMMON="XI=0.7,0.9 SEEDS=20 N_TRAIN=2000 N_TEST=900 CLIP_C=200 ARMS=raw,clip,log"
@@ -35,6 +39,11 @@ tababax)
   dose TabAbax tababax
   PY=$PY MODELS=TabAbax TAG=tababax sh run/new_models.sh
   ;;
+tabldm)
+  PY=${PY:-venv-tabldm/Scripts/python.exe}
+  dose Xiaomi-TabLDM tabldm
+  PY=$PY MODELS=Xiaomi-TabLDM TAG=tabldm sh run/new_models.sh
+  ;;
 causilo15)
   PY=${PY:-venv-causilo15/Scripts/python.exe}
   PY=$PY MODELS=Causilo-1.5 TAG=causilo15 sh run/new_models.sh
@@ -48,7 +57,7 @@ tabpfn4)
     $PY -u experiments/h3_repair/clip_context.py
   ;;
 *)
-  echo "usage: sh run/models_2612.sh kumo|tababax|causilo15|tabpfn4" >&2
+  echo "usage: sh run/models_2612.sh kumo|tababax|tabldm|causilo15|tabpfn4" >&2
   exit 2
   ;;
 esac

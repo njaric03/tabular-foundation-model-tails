@@ -23,7 +23,9 @@ PACKAGES = ["numpy", "pandas", "scipy", "scikit-learn", "torch", "tabpfn",
             "tabicl", "tabdpt", "tabfm", "exaone-tabular", "xgboost", "catboost",
             "causilo", "limix", "laya", "transformers",
             # December 2026
-            "structured-data-models", "tababax", "tabpfn-client"]
+            "structured-data-models", "tababax", "tabpfn-client",
+            # 17.12.2026
+            "Xiaomi-TabLDM"]
 
 # Distribution names that differ from the PACKAGES spelling. PACKAGES also names the
 # column (`v_exaone_tabular`), and renaming a column would break the header, so the
@@ -61,7 +63,9 @@ ENV_KNOBS = ["MODELS", "MODEL", "SEEDS", "N_EST", "XI", "DOSES", "DOSE_MODE",
              # Laya, 2.11.2026: labelled rows in the few-shot state, and the device
              "K_SHOT", "LAYA_DEVICE",
              # Kumo-Tabular checkpoint size and device; TabAbax device and Hub commit
-             "KUMO_SIZE", "KUMO_DEVICE", "TABABAX_DEVICE", "TABABAX_REVISION"]
+             "KUMO_SIZE", "KUMO_DEVICE", "TABABAX_DEVICE", "TABABAX_REVISION",
+             # Xiaomi-TabLDM device and local checkpoint, 17.12.2026
+             "TABLDM_DEVICE", "TABLDM_PATH"]
 
 COLUMNS = (["utc", "output", "script", "git_sha", "git_dirty", "python",
             "platform", "venv"]

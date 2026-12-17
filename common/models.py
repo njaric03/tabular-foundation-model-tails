@@ -22,6 +22,7 @@ SYNONYMS = {
     "GradientBoosting": "GBM", "XGBoost": "XGB", "CatBoost": "CB",
     "TabPFN-3.5": "TabPFN-v3.5", "TabPFN-3.5-Fast": "TabPFN-v3.5-Fast",
     "Kumo": "Kumo-Tabular", "KumoTabular": "Kumo-Tabular",
+    "TabLDM": "Xiaomi-TabLDM",
 }
 
 # TabPFN generations other than V3, selected through `model_path`; 8.4.0 ships them.
@@ -60,6 +61,8 @@ SUPPORTED = ["GBM", "XGB", "CB", "TabICLv2", "TabPFN-V3", "TabPFN-v2.5",
              "TabPFN-v3.5", "TabPFN-v3.5-Fast", "Causilo", "LimiX-2",
              # December 2026, TabArena v0.1.9.21: two 999-quantile heads
              "Kumo-Tabular", "TabAbax", "Causilo-1.5",
+             # 17.12.2026: on TabArena since September, second on regression Elo
+             "Xiaomi-TabLDM",
              # through Prior Labs' API only, its weights are not released
              "TabPFN-4",
              # a decision model with no numeric output, in `exceedance` only
@@ -174,6 +177,10 @@ def quantiles(name: str, Xtr, ytr, Xte, seed: int, levels, n_est: int = 1) -> np
     if name == "TabAbax":
         from common.adapters import tababax
         return tababax.quantiles(Xtr, ytr, Xte, seed, levels, n_est)
+
+    if name == "Xiaomi-TabLDM":
+        from common.adapters import tabldm
+        return tabldm.quantiles(Xtr, ytr, Xte, seed, levels, n_est)
 
     if name == "TabDPT":
         # The bin head is read from one forward pass. Accepting n_est > 1 would put
@@ -333,6 +340,9 @@ def predictive_mean(name: str, Xtr, ytr, Xte, seed: int, n_est: int = 1) -> np.n
     if name == "TabAbax":
         from common.adapters import tababax
         return tababax.mean(Xtr, ytr, Xte, seed, n_est)
+    if name == "Xiaomi-TabLDM":
+        from common.adapters import tabldm
+        return tabldm.mean(Xtr, ytr, Xte, seed, n_est)
     if name == "TabICLv2" or name in TABICL_FT:
         m = tabicl_regressor(seed, n_est, name)
     elif local_tabpfn(name):

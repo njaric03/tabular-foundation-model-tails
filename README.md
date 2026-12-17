@@ -231,7 +231,8 @@ the conditional mean (`mean_attainability`, `truncated_support`, `architecture_*
   conflict: `venv-tfm` (TabPFN 8.4, TabICL 2.1), `venv-tfm9` (TabPFN 9.0, Causilo),
   `venv-tfm9cu` (TabPFN 9.0 with CUDA torch, for TabPFN-3.5 on the GPU), `venv-limix`,
   `venv-tabdpt`, `venv-tabfm`, `venv-laya` (Laya, for `side/exceedance_laya.py`),
-  `venv-kumo` (Kumo-Tabular), `venv-tababax`, `venv-causilo15` (Causilo 1.5) and
+  `venv-kumo` (Kumo-Tabular), `venv-tababax`, `venv-tabldm` (Xiaomi-TabLDM),
+  `venv-causilo15` (Causilo 1.5) and
   `venv-tabpfn4` (tabpfn-client, for TabPFN-4 over the API).
 
 ## Reproduce the figures
