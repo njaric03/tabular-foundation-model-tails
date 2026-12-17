@@ -26,7 +26,11 @@ The estimator exposes only the mean and the median, so the grid is read through
 tau_i = i / 1000 for i = 1..999; levels between are interpolated linearly and a level
 outside [0.001, 0.999] raises, as for Kumo-Tabular.
 
-TABLDM_DEVICE picks the device (default cpu, as every other model here). TABLDM_PATH may
+TABLDM_DEVICE picks the device (default cpu, as every other model here). On CUDA the
+package defaults to bfloat16 autocast, which a Turing card only emulates: on the RTX 2060
+it moved Q(0.999) by up to 37% against the CPU for the same seed. TABLDM_AMP is therefore
+`none` (float32) unless set, on every device; `auto` restores the package default. In
+float32 the GPU stays within a median 2.5% of the CPU at Q(0.999). TABLDM_PATH may
 name a local copy of the checkpoint; when empty the Hub cache is used, filled without a
 login on the first fit.
 
@@ -44,9 +48,11 @@ NATIVE = np.arange(1, 1000) / 1000
 def create(seed: int, n_est: int = 1):
     """An unfitted TabLDMv2Regressor with the official recipe, seeded."""
     from tabldm import TabLDMv2Regressor
+    amp = env.text("TABLDM_AMP", "none")
     return TabLDMv2Regressor(model_path=env.text("TABLDM_PATH", "") or None,
                              n_estimators=int(n_est), random_state=int(seed),
-                             device=env.text("TABLDM_DEVICE", "cpu"))
+                             device=env.text("TABLDM_DEVICE", "cpu"),
+                             amp_dtype=None if amp == "none" else amp)
 
 
 def native(Xtr, ytr, Xte, seed, n_est=1) -> np.ndarray:
