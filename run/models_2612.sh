@@ -15,8 +15,8 @@
 # TabPFN-4 runs on Prior Labs' servers through tabpfn-client (venv-tabpfn4), after
 # tabpfn_client.init() stored the login; it gets the dose curve on the generator only.
 # Xiaomi-TabLDM (added 17.12.2026) has been on TabArena since September and was missed in
-# the December pass; it runs as Kumo-Tabular does, on CPU, in venv-tabldm. Its weights are
-# gated on the Hub: accept the terms of occams/Xiaomi-TabLDM and log in once first.
+# the December pass; it runs as Kumo-Tabular does, on CPU, in venv-tabldm, with
+# Xiaomi-TabLDM 0.1.0 from git commit 13cc68eb. Its weights are public on the Hub.
 set -x
 export OMP_NUM_THREADS=6 MKL_NUM_THREADS=6
 COMMON="XI=0.7,0.9 SEEDS=20 N_TRAIN=2000 N_TEST=900 CLIP_C=200 ARMS=raw,clip,log"

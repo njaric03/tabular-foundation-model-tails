@@ -1,11 +1,11 @@
 # -*- coding: utf-8 -*-
 """Xiaomi-TabLDM adapter (Xiaomi, September 2026): quantiles from its 999-level head.
 
-Xiaomi-TabLDM (`xiaomi-research/xiaomi-tabldm`, code and weights Apache 2.0, weights gated
-on the Hub as `occams/Xiaomi-TabLDM`) ships two model lines. v2 is the package default and
-is the one measured here: `TabLDMv2Regressor`, checkpoint `checkpoints/v2/reg_v2.ckpt`.
-Its official recipe (`tabldm/v2/_model/recipe.py`, package 0.1.0) is the same in kind as
-Kumo-Tabular's:
+Xiaomi-TabLDM (`xiaomi-research/xiaomi-tabldm`, package 0.1.0 at commit 13cc68eb, code and
+weights Apache 2.0, weights public on the Hub as `occams/Xiaomi-TabLDM`) ships two model
+lines. v2 is the package default and is the one measured here: `TabLDMv2Regressor`,
+checkpoint `checkpoints/v2/reg_v2.ckpt`. Its official recipe (`tabldm/v2/_model/recipe.py`)
+is the same in kind as Kumo-Tabular's:
 
 - features are cast to float64, standardised, clipped to +-100 sds, sent through one of
   identity, power, robust scale with a saturating clip at +-3, or rank-Gaussian (round
@@ -27,8 +27,8 @@ tau_i = i / 1000 for i = 1..999; levels between are interpolated linearly and a 
 outside [0.001, 0.999] raises, as for Kumo-Tabular.
 
 TABLDM_DEVICE picks the device (default cpu, as every other model here). TABLDM_PATH may
-name a local copy of the checkpoint; when empty the Hub cache is used, which needs the
-gate accepted and `huggingface-cli login` once.
+name a local copy of the checkpoint; when empty the Hub cache is used, filled without a
+login on the first fit.
 
     Q = tabldm.quantiles(Xtr, ytr, Xte, seed=7000, levels=[0.5, 0.99])
 """
