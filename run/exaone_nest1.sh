@@ -4,7 +4,7 @@
 # n_est=4 rows cannot enter that table.
 set -x
 export OMP_NUM_THREADS=10 MKL_NUM_THREADS=10
-PY=venv-tabfm/Scripts/python.exe
+PY=.venvs/tabfm/Scripts/python.exe
 
 MODELS=EXAONE N_EST=1 SEEDS=20 OUTPUT=shape_of_x_exaone_nest1.csv \
   $PY -u experiments/h1_shape_vs_scale/shape_of_x.py

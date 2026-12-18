@@ -23,7 +23,7 @@
 # draws on the same tables, so the three arms differ only in what is applied.
 set -x
 export OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 MLFLOW_DISABLE_AGENT_HINT=1
-PY=${PY:-venv-tfmp/Scripts/python.exe}
+PY=${PY:-.venvs/tfmp/Scripts/python.exe}
 D=.cache/tfmp/dumps
 INIT=.cache/tfmp/checkpoints/nanoTabPFN-A0B0-s91.pth
 

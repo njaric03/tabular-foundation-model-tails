@@ -8,7 +8,7 @@ therefore depends on how many sds from the mean it lies, and one leverage row mo
 value towards the centre in sd units. This counts the borders per band, the counterpart of
 the TabPFN grid in `head_tail_family.py`.
 
-    venv-limix/Scripts/python.exe -u experiments/side/head_grid_limix.py
+    .venvs/limix/Scripts/python.exe -u experiments/side/head_grid_limix.py
 """
 from __future__ import annotations
 

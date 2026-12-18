@@ -114,7 +114,7 @@ and the clean miscalibration of every arm off the GPD says the 256-row stage did
 a usable tail for real claims.
 
     DATASETS=AutoClaims MODELS=nanoTabPFN-A0B0-s92 REPEATS=2 SD_SHIFTS=1,50 \\
-      venv-tfmp/Scripts/python.exe -u experiments/h3_repair/prior_pretraining_real.py
+      .venvs/tfmp/Scripts/python.exe -u experiments/h3_repair/prior_pretraining_real.py
 """
 import numpy as np
 import pandas as pd

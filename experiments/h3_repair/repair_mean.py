@@ -7,8 +7,8 @@ winsorising stays in the original units. Measured:
     benefit   the change of the mean after one added row at y = 100 * max
     cost      the ratio to the truncated mean on the clean context
 
-    venv-tabdpt/Scripts/python.exe -u experiments/h3_repair/repair_mean.py
-    MODEL=TabFM venv-tabfm/Scripts/python.exe -u experiments/h3_repair/repair_mean.py
+    .venvs/tabdpt/Scripts/python.exe -u experiments/h3_repair/repair_mean.py
+    MODEL=TabFM .venvs/tabfm/Scripts/python.exe -u experiments/h3_repair/repair_mean.py
 """
 import numpy as np
 import pandas as pd

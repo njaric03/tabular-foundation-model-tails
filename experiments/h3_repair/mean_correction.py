@@ -14,7 +14,7 @@ robust to tiny predictions. An isotonic map yhat -> y is measured as the richer 
 The mean is the model's own (`models.predictive_mean`), not the median.
 
     MODEL=TabICLv2 python -u experiments/h3_repair/mean_correction.py
-    MODEL=TabFM venv-tabfm/Scripts/python -u experiments/h3_repair/mean_correction.py
+    MODEL=TabFM .venvs/tabfm/Scripts/python -u experiments/h3_repair/mean_correction.py
 """
 import numpy as np
 from sklearn.isotonic import IsotonicRegression

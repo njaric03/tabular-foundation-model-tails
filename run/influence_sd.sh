@@ -11,7 +11,7 @@
 #     MODELS=TabICLv2,GBM sh run/influence_sd.sh
 set -x
 export OMP_NUM_THREADS=6 MKL_NUM_THREADS=6
-PY=${PY:-venv-tfm/Scripts/python.exe}
+PY=${PY:-.venvs/tfm/Scripts/python.exe}
 
 MODELS=${MODELS:-TabICLv2,TabPFN-V3,GBM} XI=0.3,0.7 \
   DOSE_MODE=sd DOSES=2,4,10,20,50 SEEDS=5 N_EST=1 OUTPUT=influence_sd.csv \

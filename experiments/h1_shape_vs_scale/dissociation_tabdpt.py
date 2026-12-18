@@ -5,7 +5,7 @@ TabDPT publishes only a mean; `common/adapters/tabdpt.py` recovers its internal
 distribution. The measure is the one `sample_complexity.py` applies to the other models,
 at n_train = 2000 and one ensemble member.
 
-    venv-tabdpt/Scripts/python.exe -u experiments/h1_shape_vs_scale/dissociation_tabdpt.py
+    .venvs/tabdpt/Scripts/python.exe -u experiments/h1_shape_vs_scale/dissociation_tabdpt.py
 """
 import numpy as np
 import pandas as pd

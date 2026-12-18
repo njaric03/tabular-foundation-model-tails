@@ -238,12 +238,12 @@ the conditional mean (`mean_attainability`, `truncated_support`, `architecture_*
   published in full.
 - `data/`: dataset selections and sources.
 - `requirements/`: one frozen environment per group of models, whose torch versions
-  conflict: `venv-tfm` (TabPFN 8.4, TabICL 2.1), `venv-tfm9` (TabPFN 9.0, Causilo),
-  `venv-tfm9cu` (TabPFN 9.0 with CUDA torch, for TabPFN-3.5 on the GPU), `venv-limix`,
-  `venv-tabdpt`, `venv-tabfm`, `venv-laya` (Laya, for `side/exceedance_laya.py`),
-  `venv-kumo` (Kumo-Tabular), `venv-tababax`, `venv-tabldm` (Xiaomi-TabLDM),
-  `venv-causilo15` (Causilo 1.5) and
-  `venv-tabpfn4` (tabpfn-client, for TabPFN-4 over the API).
+  conflict. Each lives in `.venvs/<name>`, which `run/freeze_envs.sh` freezes into
+  `requirements/<name>.txt`: `tfm` (TabPFN 8.4, TabICL 2.1), `tfm9` (TabPFN 9.0, Causilo),
+  `tfm9cu` (TabPFN 9.0 with CUDA torch, for TabPFN-3.5 on the GPU), `limix`, `tabdpt`,
+  `tabfm`, `laya` (Laya, for `side/exceedance_laya.py`), `kumo` (Kumo-Tabular), `tababax`,
+  `tabldm` (Xiaomi-TabLDM), `causilo15` (Causilo 1.5) and `tabpfn4` (tabpfn-client, for
+  TabPFN-4 over the API).
 
 ## Reproduce the figures
 
@@ -256,7 +256,7 @@ python -m analysis.thesis_figures
 ```
 
 This uses stored results and needs no model weights, data download or GPU.
-Plotted values are written to `supplement/` and `thesis/figures/`, which are not
+Plotted values are written to `_lokalno/supplement/` and `thesis/figures/`, which are not
 tracked; README images go to `figures/`.
 
 [Measurement rules](RULES.md) · [Predictions and outcomes](PREREGISTRATION.md)

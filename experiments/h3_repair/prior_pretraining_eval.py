@@ -224,7 +224,7 @@ and ACB0 worse except ATB0-s93 at 50 on the GPD (1.54). The full outcome, with f
 claim tables, is in `prior_pretraining_real.py` and PREREGISTRATION.md.
 
     MODELS=nanoTabPFN-A0B0-s1 SEEDS=2 SD_SHIFTS=1,50 \\
-      venv-tfmp/Scripts/python.exe -u experiments/h3_repair/prior_pretraining_eval.py
+      .venvs/tfmp/Scripts/python.exe -u experiments/h3_repair/prior_pretraining_eval.py
 """
 import numpy as np
 import pandas as pd

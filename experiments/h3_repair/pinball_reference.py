@@ -86,7 +86,7 @@ The oracle is exact on the generator. The context quantile on the claims is a ba
 not an oracle, and 1000 held-out claims give it noise of its own. Medians over cells, not
 tests; the units are those of the sections above.
 
-    venv-tfmp/Scripts/python.exe -u experiments/h3_repair/pinball_reference.py
+    .venvs/tfmp/Scripts/python.exe -u experiments/h3_repair/pinball_reference.py
 """
 import numpy as np
 import pandas as pd

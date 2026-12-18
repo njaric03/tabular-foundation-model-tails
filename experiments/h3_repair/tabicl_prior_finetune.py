@@ -107,7 +107,7 @@ contaminated" above does not hold for these runs. The outcomes describe these fo
 checkpoints; they are not a clean test of contamination confined to the context. Details
 in PREREGISTRATION.md.
 
-    venv-tfmp/Scripts/python.exe -u experiments/h3_repair/tabicl_prior_finetune.py \\
+    .venvs/tfmp/Scripts/python.exe -u experiments/h3_repair/tabicl_prior_finetune.py \\
         --dump .cache/tfmp/dumps/base_s2026_14000.h5 --arm A1 --seed 1 --tables 20000
 """
 import argparse

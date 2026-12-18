@@ -12,7 +12,7 @@ if [ "${free_gb:-99}" -lt 5 ]; then
   exit 1
 fi
 
-PY=${PY:-venv-tfm/Scripts/python.exe}
+PY=${PY:-.venvs/tfm/Scripts/python.exe}
 
 run() { echo "########## $1 ##########"; shift; "$@" || echo "  (process failed, continuing)"; }
 
@@ -21,8 +21,8 @@ run TabICLv2     env MODEL=TabICLv2    $PY -u experiments/h3_repair/mean_correct
 run TabPFN-V3    env MODEL=TabPFN-V3   $PY -u experiments/h3_repair/mean_correction.py
 run TabPFN-v2.5  env MODEL=TabPFN-v2.5 $PY -u experiments/h3_repair/mean_correction.py
 run TabPFN-v2.6  env MODEL=TabPFN-v2.6 $PY -u experiments/h3_repair/mean_correction.py
-run TabDPT       env MODEL=TabDPT      ./venv-tabdpt/Scripts/python.exe -u experiments/h3_repair/mean_correction.py
-run EXAONE       env MODEL=EXAONE      ./venv-tabfm/Scripts/python.exe -u experiments/h3_repair/mean_correction.py
+run TabDPT       env MODEL=TabDPT      .venvs/tabdpt/Scripts/python.exe -u experiments/h3_repair/mean_correction.py
+run EXAONE       env MODEL=EXAONE      .venvs/tabfm/Scripts/python.exe -u experiments/h3_repair/mean_correction.py
 # Last: 6.6 GB of weights and about two and a half minutes per fit.
-run TabFM        env MODEL=TabFM       ./venv-tabfm/Scripts/python.exe -u experiments/h3_repair/mean_correction.py
+run TabFM        env MODEL=TabFM       .venvs/tabfm/Scripts/python.exe -u experiments/h3_repair/mean_correction.py
 echo "done"

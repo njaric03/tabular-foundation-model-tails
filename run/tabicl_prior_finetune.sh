@@ -9,7 +9,7 @@
 #     sh run/tabicl_prior_finetune.sh
 set -x
 export OMP_NUM_THREADS=3 MKL_NUM_THREADS=3 MLFLOW_DISABLE_AGENT_HINT=1
-PY=${PY:-venv-tfmp/Scripts/python.exe}
+PY=${PY:-.venvs/tfmp/Scripts/python.exe}
 D=.cache/tfmp/dumps
 DUMPS=${DUMPS:-$D/base_s2026_14000.h5,$D/base_s2027_14000.h5}
 TABLES=${TABLES:-20000}

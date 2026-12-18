@@ -27,7 +27,7 @@ experiment makes is versioned. What differs from the original:
     1.10.2026 in PREREGISTRATION.md; not counted for these dumps);
   - a resumable checkpoint every `--ckpt_every` steps, and a CSV of the loss.
 
-    venv-tfmp/Scripts/python.exe experiments/h3_repair/prior_pretraining_train.py \\
+    .venvs/tfmp/Scripts/python.exe experiments/h3_repair/prior_pretraining_train.py \\
         --dump .cache/tfmp/dumps/base_1024x32.h5 --arm A1B0 --seed 1 --steps 20000
 """
 import argparse

@@ -6,7 +6,7 @@
 #     sh run/prevalence_models_wide.sh
 set -x
 export OMP_NUM_THREADS=6 MKL_NUM_THREADS=6
-PY=${PY:-venv-tfm/Scripts/python.exe}
+PY=${PY:-.venvs/tfm/Scripts/python.exe}
 
 SETS="freMTPL2sev,Brazilian_houses,OnlineNewsPopularity,nyc-taxi-green-dec-2016,\
 Job_Profitability,stock_fardamento02,Buzzinsocialmedia_Twitter,\

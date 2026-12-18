@@ -6,7 +6,7 @@
 #     sh run/tabpfn_y_2810.sh loss        (six threads)
 #     sh run/tabpfn_y_2810.sh leverage    (four threads)
 set -x
-PY=${PY:-venv-tfm/Scripts/python.exe}
+PY=${PY:-.venvs/tfm/Scripts/python.exe}
 
 case "$1" in
 loss)

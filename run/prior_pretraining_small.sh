@@ -14,7 +14,7 @@
 #     ARMS="A1B0" sh run/prior_pretraining_small.sh
 set -x
 export OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 MLFLOW_DISABLE_AGENT_HINT=1
-PY=${PY:-venv-tfmp/Scripts/python.exe}
+PY=${PY:-.venvs/tfmp/Scripts/python.exe}
 D=.cache/tfmp/dumps
 DUMPS=$D/small_s5026_60000.h5,$D/small_s5027_60000.h5,$D/small_s5028_60000.h5,$D/small_s5029_60000.h5
 # Seeds 11 and 12 belong to this setting; 1 to 3 are the 1024-row one and must not be

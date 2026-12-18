@@ -1,10 +1,10 @@
-# Virtualenvs and caches. TabDPT and TabFM need environments of their own.
+# Virtualenvs, one per group of models, live in .venvs/<name>; caches.
+.venvs/
 venv-*/
 __pycache__/
 *.pyc
 .cache/
 scikit_learn_data/
-tmp/
 
 # Model weights are never in the repository; TabFM's 6.6 GB come from run/download_tabfm.sh.
 *.safetensors
@@ -16,12 +16,8 @@ tmp/
 # `git add -f` and a `!name.log` line below.
 *.log
 
-# Only CSVs that a finding cites or a script reads are kept (rule 3); the rest is local.
-archive/
-
-# Generated outputs; the application note is kept outside this repository.
-/output/
-/supplement/
+# Local working files: archive (rule 3), logs, temporary files and generated outputs.
+_lokalno/
 
 # Working files, including the locks and temporary files of common/files.py.
 *.tmp

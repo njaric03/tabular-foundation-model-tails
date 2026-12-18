@@ -3,7 +3,7 @@
 # TabFM's profile, and the influence of one row.
 set -x
 export OMP_NUM_THREADS=6 MKL_NUM_THREADS=6
-PY=venv-tabfm/Scripts/python.exe
+PY=.venvs/tabfm/Scripts/python.exe
 
 MODELS=EXAONE N_EST=4 SEEDS=20 OUTPUT=shape_of_x_exaone_20.csv \
   $PY -u experiments/h1_shape_vs_scale/shape_of_x.py

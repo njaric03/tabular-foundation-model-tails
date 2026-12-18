@@ -5,7 +5,7 @@
 # n_est=4 wrote nothing in 2h44m.
 set -x
 export OMP_NUM_THREADS=12 MKL_NUM_THREADS=12
-PY=venv-tabfm/Scripts/python.exe
+PY=.venvs/tabfm/Scripts/python.exe
 BY_WIDTH="CPS1988,218_house_8L,houses,diamonds,particulate-matter-ukair-2017,house_16H,\
 OnlineNewsPopularity,Buzzinsocialmedia_Twitter,superconduct,Allstate_Claims_Severity"
 

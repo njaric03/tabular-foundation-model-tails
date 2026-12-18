@@ -10,7 +10,7 @@
 #     sh run/prior_pretraining.sh
 set -x
 export OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 MLFLOW_DISABLE_AGENT_HINT=1
-PY=${PY:-venv-tfmp/Scripts/python.exe}
+PY=${PY:-.venvs/tfmp/Scripts/python.exe}
 D=.cache/tfmp/dumps
 DUMPS=$D/base_s2026_14000.h5,$D/base_s2027_14000.h5,$D/base_s2028_14000.h5,$D/base_s2029_14000.h5
 

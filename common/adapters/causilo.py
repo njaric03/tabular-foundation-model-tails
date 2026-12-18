@@ -14,7 +14,7 @@ here is the last native level, so no extrapolation enters.
 
     Q = causilo.quantiles(Xtr, ytr, Xte, seed=7000, levels=[0.5, 0.99])
 
-Causilo 1.5 (25.11.2026) needs torch 2.13 and lives in venv-causilo15. It is written as
+Causilo 1.5 (25.11.2026) needs torch 2.13 and lives in .venvs/causilo15. It is written as
 `Causilo-1.5`, so its rows never mix with 1.0.3's under one name; `check` refuses a venv
 whose package does not match the name.
 """

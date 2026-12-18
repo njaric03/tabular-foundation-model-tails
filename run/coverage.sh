@@ -7,7 +7,7 @@
 #     MODELS=TabICLv2,GBM sh run/coverage.sh
 set -x
 export OMP_NUM_THREADS=6 MKL_NUM_THREADS=6
-PY=${PY:-venv-tfm/Scripts/python.exe}
+PY=${PY:-.venvs/tfm/Scripts/python.exe}
 
 SETS="freMTPL2sev,OnlineNewsPopularity,diamonds,particulate-matter-ukair-2017,\
 Buzzinsocialmedia_Twitter,CPS1988,218_house_8L,superconduct,houses,house_16H"

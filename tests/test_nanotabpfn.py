@@ -2,7 +2,7 @@
 """The pre-training arms and the nanoTabPFN adapter.
 
 The prior treatments are plain numpy and always run. The adapter test needs torch, pfns
-and tfmplayground, which live in `venv-tfmp` only, and the released checkpoint under
+and tfmplayground, which live in `.venvs/tfmp` only, and the released checkpoint under
 `.cache/tfmp/released/`; it is skipped elsewhere.
 """
 import numpy as np

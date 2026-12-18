@@ -17,7 +17,7 @@
 #     ARMS="A0B0 A1B0" SEEDS=41 sh run/prior_pretraining_tiny.sh
 set -x
 export OMP_NUM_THREADS=3 MKL_NUM_THREADS=3 MLFLOW_DISABLE_AGENT_HINT=1
-PY=${PY:-venv-tfmp/Scripts/python.exe}
+PY=${PY:-.venvs/tfmp/Scripts/python.exe}
 D=.cache/tfmp/dumps
 # tiny8 holds 8 features; the first tiny dumps had 3, and the generator of this repo draws
 # 5, so the adapter refused every cell of the first gate.

@@ -1,7 +1,7 @@
 #!/bin/sh
 # TabPFN-3.5, the package default since 15.9.2026, through the confirmation of 1.10.2026
 # with raw, clip_200 and log at one and eight members (21.10.2026). On the RTX 2060 from
-# venv-tfm9cu, the packages of venv-tfm9 with a CUDA build of torch. One GPU, so the four
+# .venvs/tfm9cu, the packages of .venvs/tfm9 with a CUDA build of torch. One GPU, so the four
 # files run one after another (rule 1). A first fit on random data of the largest size the
 # run meets (2001 context rows, 13 features, 5000 test rows, eight members) checks the GPU
 # memory and stops the script if it fails. The predictions are in PREREGISTRATION.md, the
@@ -11,7 +11,7 @@
 set -e
 set -x
 export OMP_NUM_THREADS=6 MKL_NUM_THREADS=6 TABPFN_DEVICE=cuda
-PY=${PY:-venv-tfm9cu/Scripts/python.exe}
+PY=${PY:-.venvs/tfm9cu/Scripts/python.exe}
 M=TabPFN-v3.5
 
 $PY - <<'EOF'

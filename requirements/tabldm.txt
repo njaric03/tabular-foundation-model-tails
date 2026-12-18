@@ -1,0 +1,37 @@
+anyio==4.16.0
+click==8.5.1
+cloudpickle==3.1.3
+colorama==0.4.6
+einops==0.8.2
+filelock==4.6.1
+fsspec==2026.9.0
+h11==0.16.0
+hf-xet==1.8.2
+httpcore2==2.18.1
+httpx2==2.18.1
+huggingface_hub==2.8.0
+idna==3.22
+Jinja2==3.1.6
+joblib==1.6.0
+MarkupSafe==3.0.4
+mpmath==1.3.0
+narwhals==2.31.0
+networkx==3.6.1
+numpy==2.4.6
+packaging==26.4
+pandas==3.1.2
+psutil==7.2.2
+pyarrow==26.0.1
+python-dateutil==4.0.0
+PyYAML==6.0.5
+scikit-learn==1.9.1
+scipy==1.17.1
+sympy==1.14.0
+-e git+https://github.com/njaric03/tabular-foundation-model-tails@c87a5dae72a0ed8b0d12ea77825ac94305c33f83#egg=tfm_tails
+threadpoolctl==3.8.0
+torch==2.15.0+cu132
+tqdm==4.70.2
+truststore==0.10.5
+typing_extensions==4.16.0
+tzdata==2026.6
+Xiaomi-TabLDM @ git+https://github.com/xiaomi-research/xiaomi-tabldm@13cc68eb5f6053eeda40568790f8d46043a0e9ba

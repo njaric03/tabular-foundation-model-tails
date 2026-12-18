@@ -10,7 +10,7 @@
 #     sh run/repair_arms.sh
 set -x
 export OMP_NUM_THREADS=6 MKL_NUM_THREADS=6
-PY=venv-tfm/Scripts/python.exe
+PY=.venvs/tfm/Scripts/python.exe
 
 MODEL=TabPFN-V3 XI=0.7,0.9 SD_SHIFTS=1,4,20,50 CLIP_C=20,50,200 SEEDS=20 \
   N_EST=1 N_TRAIN=2000 N_TEST=900 OUTPUT=clip_context.csv \

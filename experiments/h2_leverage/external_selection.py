@@ -13,7 +13,7 @@ Also measured, and not part of the gate: the natural sd shift over 200 subsample
 as in `prevalence_data.py`. Whether a table carries leverage is an outcome, not a reason
 to pick it. Writes `external_selection.csv` and `data/external_selected.txt`.
 
-    venv-data/Scripts/python -m common.external       # once, converts
+    .venvs/data/Scripts/python -m common.external       # once, converts
     python -u experiments/h2_leverage/external_selection.py
 """
 import numpy as np

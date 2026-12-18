@@ -4,7 +4,7 @@
 No model is called. Each block prints the aggregate, the unit it is counted over and the
 filter, so a sentence of the abstract can be traced to one row of the table this prints.
 
-    venv-tfmp/Scripts/python.exe analysis/poster_claims.py > claims.md
+    .venvs/tfmp/Scripts/python.exe analysis/poster_claims.py > claims.md
 """
 import numpy as np
 import pandas as pd

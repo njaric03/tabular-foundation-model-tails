@@ -8,7 +8,7 @@
 #     sh run/dissociation_kshare.sh tabpfn
 set -x
 export OMP_NUM_THREADS=6 MKL_NUM_THREADS=6
-PY=${PY:-venv-tfm/Scripts/python.exe}
+PY=${PY:-.venvs/tfm/Scripts/python.exe}
 
 case "$1" in
 tabicl) M=TabICLv2 ;;

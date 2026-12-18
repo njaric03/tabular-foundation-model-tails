@@ -8,7 +8,7 @@
 #     sh run/tabpfn_reseed.sh
 set -x
 export OMP_NUM_THREADS=6 MKL_NUM_THREADS=6
-PY=${PY:-venv-tfm/Scripts/python.exe}
+PY=${PY:-.venvs/tfm/Scripts/python.exe}
 M=TabPFN-V3
 
 MODELS=$M N_EST=4 SEEDS=20 OUTPUT=shape_of_x_tabpfn_reseed_20.csv \

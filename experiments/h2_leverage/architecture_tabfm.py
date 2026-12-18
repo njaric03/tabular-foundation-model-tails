@@ -6,7 +6,7 @@ clip in preprocessing that neither TabPFN nor TabDPT has. Predictions written be
 run: TabFM is robust to the added row, and because it clips the values the mean consists
 of, it falls short of the true mean under a heavy tail.
 
-    venv-tabfm/Scripts/python.exe -u experiments/h2_leverage/architecture_tabfm.py
+    .venvs/tabfm/Scripts/python.exe -u experiments/h2_leverage/architecture_tabfm.py
 """
 import numpy as np
 import pandas as pd

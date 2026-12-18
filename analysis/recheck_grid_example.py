@@ -5,7 +5,7 @@ border counts sit near the medians over all 40, fits TabPFN-3 on each and keeps 
 boundaries that fall within the clean context's target range. Each count is checked
 against the historical table. No quantiles are predicted.
 
-venv-tfm/Scripts/python.exe -m analysis.recheck_grid_example
+.venvs/tfm/Scripts/python.exe -m analysis.recheck_grid_example
 """
 import numpy as np
 import pandas as pd

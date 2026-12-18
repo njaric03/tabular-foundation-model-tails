@@ -14,7 +14,7 @@ Only the public mean is used:
     mean_influence    change of the mean after one added row at y = 100 * max
     bound_coverage    share of rows whose true mean lies below mean + 10 sd
 
-    venv-tabdpt/Scripts/python.exe -u experiments/h2_leverage/architecture_tabdpt.py
+    .venvs/tabdpt/Scripts/python.exe -u experiments/h2_leverage/architecture_tabdpt.py
 """
 import numpy as np
 import pandas as pd

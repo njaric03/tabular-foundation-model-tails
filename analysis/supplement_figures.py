@@ -31,7 +31,7 @@ NEW.update(DECEMBER)
 NEW = {m: f for m, f in NEW.items() if (RESULTS / f).exists()}
 TFM += list(NEW)
 ORDER = TFM + ['GBM', 'XGB', 'CB']
-OUT = ROOT / 'supplement'
+OUT = ROOT / '_lokalno' / 'supplement'
 FIG = OUT / 'figures'
 DATA = OUT / 'plot_data'
 README_FIG = ROOT / 'figures'

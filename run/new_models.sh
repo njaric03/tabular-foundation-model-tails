@@ -3,16 +3,16 @@
 # the thesis: natural extremes and capping on freMTPL2sev, the unit error on seven tables,
 # one leverage row dosed on the maximum and on the sd shift, and shape against scale on
 # the generator. One ensemble member, as everywhere. Causilo and TabPFN-3.5 live in
-# venv-tfm9 (tabpfn 9.0.0), LimiX-2 in venv-limix on the GPU. Resumable; each step writes
+# .venvs/tfm9 (tabpfn 9.0.0), LimiX-2 in .venvs/limix on the GPU. Resumable; each step writes
 # its own file, named by TAG. Measured: 1.5 h for Causilo on CPU; 2.5 h for LimiX-2 on an
 # RTX 2060, plus about 7 h for BlogFeedback (280 features) in the unit-error step.
 #
 #     sh run/new_models.sh
 #     MODELS=TabPFN-v3.5 TAG=tabpfn35 sh run/new_models.sh
-#     PY=venv-limix/Scripts/python.exe MODELS=LimiX-2 TAG=limix2 sh run/new_models.sh
+#     PY=.venvs/limix/Scripts/python.exe MODELS=LimiX-2 TAG=limix2 sh run/new_models.sh
 set -x
 export OMP_NUM_THREADS=6 MKL_NUM_THREADS=6
-PY=${PY:-venv-tfm9/Scripts/python.exe}
+PY=${PY:-.venvs/tfm9/Scripts/python.exe}
 M=${MODELS:-Causilo}
 TAG=${TAG:-causilo}
 

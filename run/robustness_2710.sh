@@ -10,7 +10,7 @@
 #     sh run/robustness_2710.sh loss10k   (six threads; added after the context-size check)
 set -x
 export OMP_NUM_THREADS=4 MKL_NUM_THREADS=4
-PY=${PY:-venv-tfm/Scripts/python.exe}
+PY=${PY:-.venvs/tfm/Scripts/python.exe}
 INF="DOSE_MODE=sd MODELS=TabICLv2,TabPFN-V3,GBM"
 
 case "$1" in

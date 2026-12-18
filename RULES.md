@@ -14,7 +14,7 @@ Each of these was broken once and cost measurements.
    `results/provenance.csv` proves. Scripts read knobs through `common.env`, and a test
    fails when one is missing from `provenance.ENV_KNOBS`.
 3. **A result enters the repository only when a finding cites it or a script reads it.**
-   Everything else stays in `archive/`.
+   Everything else stays in `_lokalno/archive/`.
 4. **Every model in a comparison gets the same seed as `random_state`.** Models are built
    only in `common/models.py`; one hand-built copy once gave TabPFN a fixed 0.
 5. **Warnings are filtered by category, never all at once.** `common/quiet.py` silences

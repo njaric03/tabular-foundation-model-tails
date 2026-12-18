@@ -13,7 +13,7 @@ claim indicators, totals), all named before any table was loaded.
 
 Converting an `.rda` needs `pyreadr`, which the model environments do not carry:
 
-    venv-data/Scripts/python -m common.external      # fetch and convert, once
+    .venvs/data/Scripts/python -m common.external      # fetch and convert, once
     datasets.load("beMTPL97")                        # any venv, reads the csv.gz
 
 Raw files go to `.cache/external/raw/` and converted tables to `.cache/external/`, both
@@ -125,7 +125,7 @@ def _read(name, blob) -> pd.DataFrame:
     if kind in ("rda", "rda-in-tar"):
         import tempfile
 
-        import pyreadr  # venv-data only
+        import pyreadr  # .venvs/data only
         if kind == "rda-in-tar":
             with tarfile.open(fileobj=io.BytesIO(blob)) as t:
                 blob = t.extractfile(spec["member"]).read()
@@ -171,7 +171,7 @@ def load(name):
     path = table_path(name)
     if not path.exists():
         raise RuntimeError(f"{name} is not converted yet; run "
-                           f"`venv-data/Scripts/python -m common.external`")
+                           f"`.venvs/data/Scripts/python -m common.external`")
     df = pd.read_csv(path, compression="gzip", low_memory=False)
     y = pd.to_numeric(df.pop("__target__"), errors="coerce").to_numpy(dtype=float)
     return df, y

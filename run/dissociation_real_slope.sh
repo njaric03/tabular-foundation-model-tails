@@ -7,7 +7,7 @@
 #     MODELS=TabICLv2,GBM sh run/dissociation_real_slope.sh
 set -x
 export OMP_NUM_THREADS=6 MKL_NUM_THREADS=6
-PY=${PY:-venv-tfm/Scripts/python.exe}
+PY=${PY:-.venvs/tfm/Scripts/python.exe}
 
 MODELS=${MODELS:-TabICLv2,TabPFN-V3,GBM} SEEDS=3 N_EST=4 N_BOOT=100 \
   OUTPUT=dissociation_real_slope.csv \

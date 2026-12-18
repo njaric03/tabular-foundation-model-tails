@@ -66,11 +66,11 @@ above t.
 Laya lives in its own venv, so each group of models writes its own file (rule 1):
 
     MODELS=TabPFN-V3,TabICLv2,GBM OUTPUT=exceedance_tfm.csv \
-      venv-tfm/Scripts/python -u experiments/side/exceedance_laya.py
+      .venvs/tfm/Scripts/python -u experiments/side/exceedance_laya.py
     MODELS=Laya OUTPUT=exceedance_laya.csv \
-      venv-laya/Scripts/python -u experiments/side/exceedance_laya.py
+      .venvs/laya/Scripts/python -u experiments/side/exceedance_laya.py
     MODELS=Laya VARIANTS=few_shot K_SHOT=50 OUTPUT=exceedance_laya_few.csv \
-      venv-laya/Scripts/python -u experiments/side/exceedance_laya.py
+      .venvs/laya/Scripts/python -u experiments/side/exceedance_laya.py
 """
 import time
 

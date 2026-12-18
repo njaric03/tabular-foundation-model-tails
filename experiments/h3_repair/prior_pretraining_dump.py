@@ -23,7 +23,7 @@ but leverage is all but absent: the sd shift of a context is 4 or more in 2 tabl
 or more in none, against 2% of 99 public datasets at 4. That is arm A0 as generated, not a
 choice made here. The 64-table pilot, capped at exactly 4.00, had understated the tail.
 
-    venv-tfmp/Scripts/python.exe experiments/h3_repair/prior_pretraining_dump.py \\
+    .venvs/tfmp/Scripts/python.exe experiments/h3_repair/prior_pretraining_dump.py \\
         --save_path .cache/tfmp/dumps/base_1024x32.h5 --num_tables 20000
 """
 import argparse

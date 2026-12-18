@@ -5,7 +5,7 @@
 #     sh run/catboost.sh
 set -x
 export OMP_NUM_THREADS=6 MKL_NUM_THREADS=6
-PY=${PY:-venv-tfm/Scripts/python.exe}
+PY=${PY:-.venvs/tfm/Scripts/python.exe}
 M=CB
 
 # H1: does it track the conditional shape better than the foundation models?
