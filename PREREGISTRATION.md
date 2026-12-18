@@ -3251,6 +3251,11 @@ and Causilo 1.5 through `run/new_models.sh`, the dose curve for Kumo-Tabular, Ta
 TabPFN-4); every count from them, D1's form of the dose curve included, is descriptive.
 ```
 
+Xiaomi-TabLDM, on TabArena since September and missed in this pass, was added on
+17.12.2026 and run on 17 and 18.12.2026 through the same steps as Kumo-Tabular
+(`run/models_2612.sh tabldm`), on the GPU in float32. No prediction was written for it
+either; its counts are descriptive.
+
 ## The quantile readout of `tabpfn` 9.1.0, 10.12.2026
 
 From the docstring of `experiments/side/quantile_readout.py`, written before the run and

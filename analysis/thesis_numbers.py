@@ -158,13 +158,18 @@ def december():
     its own, so no number of the three parts above moves."""
     from analysis import models_2026_12 as dec
     part = "Modeli iz decembra 2026"
-    note = "one member; measured 6-7.12.2026, no prediction recorded"
-    new = dec.DECEMBER[:3]
+    new = dec.DECEMBER[:-1]
+
+    def note(m):
+        if m == "Xiaomi-TabLDM":
+            return ("one member; measured 17-18.12.2026 on the GPU in float32, "
+                    "no prediction recorded")
+        return "one member; measured 6-7.12.2026, no prediction recorded"
     a = dec.h1()
     for m in new:
         claim(part, f"{m}: scale / shape share, seeds with the scale closer",
               f"{a.scale[m]:.3f} / {a['shape'][m]:.3f}, {a.seeds[m]}",
-              "scale_of_x_*.csv, shape_of_x_*.csv", note)
+              "scale_of_x_*.csv, shape_of_x_*.csv", note(m))
     mx = dec.influence_max(0.7)
     implied, q99 = dec.influence_sd(0.7)
     for m in new + ["Causilo"]:
@@ -181,7 +186,7 @@ def december():
               f"{n.kept[m]:.2f}; {pct(n.pb99[m])} ({n.pb99_wins[m]}/{n.pb99_n[m]}) / "
               f"{pct(n.pb999[m])} ({n.pb999_wins[m]}/{n.pb999_n[m]})",
               "h3_repair/clip_context_real_*.csv",
-              "subsamples sharing few distinct largest claims; " + note)
+              "subsamples sharing few distinct largest claims; " + note(m))
     u, _ = dec.unit_error()
     for m in new:
         claim(part, f"{m}: unit error, 0.99 cost / after clip_200; 0.999 clip against error",

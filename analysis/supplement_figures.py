@@ -24,7 +24,9 @@ NEW = {'TabPFN-v3.5': 'clip_context_real_tabpfn35.csv',
 # Models TabArena added by November 2026, measured 6 and 7.12.2026 (run/models_2612.sh).
 DECEMBER = {'Kumo-Tabular': 'clip_context_real_kumo.csv',
             'TabAbax': 'clip_context_real_tababax.csv',
-            'Causilo-1.5': 'clip_context_real_causilo15.csv'}
+            'Causilo-1.5': 'clip_context_real_causilo15.csv',
+            # Added 17.12.2026, on the GPU in float32.
+            'Xiaomi-TabLDM': 'clip_context_real_tabldm.csv'}
 NEW.update(DECEMBER)
 NEW = {m: f for m, f in NEW.items() if (RESULTS / f).exists()}
 TFM += list(NEW)
@@ -44,8 +46,8 @@ LABELS = {'TabPFN-v2.5': 'TabPFN-2.5', 'TabPFN-v2.6': 'TabPFN-2.6',
           'TabPFN-V3': 'TabPFN-3', 'TabICLv2': 'TabICLv2', 'EXAONE': 'EXAONE-Tabular',
           'TabDPT': 'TabDPT', 'TabPFN-v3.5': 'TabPFN-3.5', 'Causilo': 'Causilo',
           'LimiX-2': 'LimiX-2', 'Kumo-Tabular': 'Kumo-Tabular', 'TabAbax': 'TabAbax',
-          'Causilo-1.5': 'Causilo 1.5', 'GBM': 'Scikit-learn GBM', 'XGB': 'XGBoost',
-          'CB': 'CatBoost'}
+          'Causilo-1.5': 'Causilo 1.5', 'Xiaomi-TabLDM': 'Xiaomi-TabLDM',
+          'GBM': 'Scikit-learn GBM', 'XGB': 'XGBoost', 'CB': 'CatBoost'}
 plt.rcParams.update({'font.family': 'serif', 'font.serif': ['STIXGeneral'],
                      'mathtext.fontset': 'stix', 'font.size': 11,
                      'axes.labelsize': 11, 'axes.unicode_minus': False,
@@ -201,6 +203,8 @@ DOSE_NEW = {('Kumo-Tabular', 1): 'clip_context_dose_kumo_nest1.csv',
             ('Kumo-Tabular', 8): 'clip_context_dose_kumo_nest8.csv',
             ('TabAbax', 1): 'clip_context_dose_tababax_nest1.csv',
             ('TabAbax', 8): 'clip_context_dose_tababax_nest8.csv',
+            ('Xiaomi-TabLDM', 1): 'clip_context_dose_tabldm_nest1.csv',
+            ('Xiaomi-TabLDM', 8): 'clip_context_dose_tabldm_nest8.csv',
             ('TabPFN-4', 8): 'clip_context_dose_tabpfn4_nest8.csv'}
 DOSE_NEW_TEXT = {
     'en': dict(one='1 member', eight='8 members (default)', level='{} level', sep='.',
@@ -235,8 +239,8 @@ def dose_new_models(lang='en'):
                                     median=rel.median(), tasks=len(rel),
                                     rises=int((rel > 0).sum())))
     data = pd.DataFrame(records)
-    models = ['Kumo-Tabular', 'TabAbax', 'TabPFN-4']
-    fig, axes = plt.subplots(2, 3, figsize=(6.5, 4.2), sharex=True, sharey='row',
+    models = ['Kumo-Tabular', 'TabAbax', 'Xiaomi-TabLDM', 'TabPFN-4']
+    fig, axes = plt.subplots(2, 4, figsize=(6.5, 4.2), sharex=True, sharey='row',
                              layout='constrained')
     styles = {1: dict(color=ORANGES[-1], ls='-', marker='o', label=text['one']),
               8: dict(color=SLATE, ls='--', marker='s', label=text['eight'])}

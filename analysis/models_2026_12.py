@@ -4,8 +4,11 @@
 Kumo-Tabular, TabAbax and Causilo 1.5 went through the measurements of
 `run/new_models.sh` at one member, Kumo-Tabular and TabAbax also through the dose curve at
 one and eight members, and TabPFN-4 through the dose curve only, at eight members over
-Prior Labs' API (`run/models_2612.sh`). No prediction was recorded for any of them, so
-every count here is descriptive. The aggregation is that of `analysis/models_2026_09.ipynb`
+Prior Labs' API (`run/models_2612.sh`). Xiaomi-TabLDM, on TabArena since September and
+missed in that pass, was added 17.12.2026 and went through the same steps as Kumo-Tabular,
+on the GPU (RTX 2060) in float32 where every other model ran on the CPU; its bfloat16
+default moved Q(0.999) by up to 37% against the CPU. No prediction was recorded for any
+of them, so every count here is descriptive. The aggregation is that of `analysis/models_2026_09.ipynb`
 and `analysis/dose_ensemble.py`; LimiX-2, Causilo 1.0 and the main models stand beside the
 new ones for comparison, each from its own stored file.
 
@@ -26,8 +29,10 @@ from common import paths, stats, tables
 ROOT = Path(__file__).resolve().parents[1]
 # File tag of run/new_models.sh -> model name, the September models first.
 TAGS = {"causilo": "Causilo", "limix2": "LimiX-2", "tabpfn35": "TabPFN-v3.5",
-        "kumo": "Kumo-Tabular", "tababax": "TabAbax", "causilo15": "Causilo-1.5"}
-DECEMBER = ["Kumo-Tabular", "TabAbax", "Causilo-1.5", "TabPFN-4"]
+        "kumo": "Kumo-Tabular", "tababax": "TabAbax", "causilo15": "Causilo-1.5",
+        "tabldm": "Xiaomi-TabLDM"}
+# TabPFN-4 last: it has the dose curve only, so the other measurements take DECEMBER[:-1].
+DECEMBER = ["Kumo-Tabular", "TabAbax", "Causilo-1.5", "Xiaomi-TabLDM", "TabPFN-4"]
 DOSE = {("TabPFN-V3", 1): "clip_context_dose_v3_nest1.csv",
         ("TabPFN-V3", 8): "clip_context_dose_v3_nest8.csv",
         ("TabPFN-v3.5", 1): "clip_context_dose_tabpfn35_nest1.csv",
@@ -36,10 +41,13 @@ DOSE = {("TabPFN-V3", 1): "clip_context_dose_v3_nest1.csv",
         ("Kumo-Tabular", 8): "clip_context_dose_kumo_nest8.csv",
         ("TabAbax", 1): "clip_context_dose_tababax_nest1.csv",
         ("TabAbax", 8): "clip_context_dose_tababax_nest8.csv",
+        ("Xiaomi-TabLDM", 1): "clip_context_dose_tabldm_nest1.csv",
+        ("Xiaomi-TabLDM", 8): "clip_context_dose_tabldm_nest8.csv",
         ("TabPFN-4", 8): "clip_context_dose_tabpfn4_nest8.csv"}
 # Rows of the appendix table: the new models, then the two of September for comparison.
 ROWS = [("Kumo-Tabular", "Kumo-Tabular"), ("TabAbax", "TabAbax"),
-        ("Causilo-1.5", "Causilo 1.5"), ("TabPFN-4", "TabPFN-4 (API)"),
+        ("Causilo-1.5", "Causilo 1.5"), ("Xiaomi-TabLDM", "Xiaomi-TabLDM"),
+        ("TabPFN-4", "TabPFN-4 (API)"),
         ("LimiX-2", "LimiX-2"), ("Causilo", "Causilo 1.0")]
 
 
@@ -162,6 +170,8 @@ def dose():
 # One member against eight on the same cells, the new pairs beside those measured before.
 PAIRS = {"TabAbax": ("clip_context_dose_tababax_nest1.csv", "clip_context_dose_tababax_nest8.csv"),
          "Kumo-Tabular": ("clip_context_dose_kumo_nest1.csv", "clip_context_dose_kumo_nest8.csv"),
+         "Xiaomi-TabLDM": ("clip_context_dose_tabldm_nest1.csv",
+                           "clip_context_dose_tabldm_nest8.csv"),
          "TabICLv2": ("clip_context_tabicl_n2k_nest1.csv", "clip_context_tabicl_n2k_nest8.csv"),
          "TabPFN-V3": ("clip_context_dose_v3_nest1.csv", "clip_context_dose_v3_nest8.csv"),
          "TabPFN-v3.5": ("clip_context_dose_tabpfn35_nest1.csv",
@@ -266,7 +276,7 @@ def main():
     print("\n=== H3, unit error on seven tables: medians over runs; counts of runs")
     print(u.round(4).to_string())
     print("per-table medians, December models")
-    print(by_table.loc[DECEMBER[:3]].round(4).to_string())
+    print(by_table.loc[DECEMBER[:-1]].round(4).to_string())
     print("\n=== dose curve under the generator's law, shift 50 (no prediction; descriptive)")
     print(dose().round(4).to_string())
     print("\n=== eight members against one on the same cells, absolute relative difference")

@@ -54,7 +54,12 @@ nothing at the 99.9th percentile in expectation, so capping only costs there (2 
 yet a row of that size moves their predicted 99th percentile near its own features by -13%
 and +50%: a moved quantile is not a higher loss. At the 99th percentile the row costs them 2% and 6.5%. On the insurance
 samples above capping lowered the 99th-percentile loss in 6 of 10 for Kumo-Tabular, 9 for
-TabAbax and 8 for Causilo 1.5.
+TabAbax and 8 for Causilo 1.5. Xiaomi-TabLDM, on TabArena since September and missed in
+that pass, went through the same measurements on 17 and 18 December, on the GPU in float32
+(its bfloat16 default moved the 99.9th percentile by up to 37% against the CPU). It
+behaves as Kumo-Tabular does: the row raises its 0.999 loss in 20 of 40 tasks at one
+member and 16 at eight, by a median of about zero, and capping on the insurance samples
+lowered the 99th-percentile loss in 9 of 10.
 
 ![Effect of one extreme context target for the models added in December](figures/dose_new_models.png)
 
@@ -149,8 +154,8 @@ the context median plus 200 robust standard deviations (IQR / 1.349). Its main r
 log of the context target, is measured beside it from 21 October 2026. TabPFN-3 and
 TabICLv2 run with one ensemble member unless a result says eight, the package default of
 both. TabPFN v2.5, v2.6
-and 3.5, EXAONE-Tabular, TabDPT, LimiX-2, Causilo 1.0 and 1.5, Kumo-Tabular, TabAbax and
-TabPFN-4 (through its API only), with CatBoost and XGBoost as further tree controls, are
+and 3.5, EXAONE-Tabular, TabDPT, LimiX-2, Causilo 1.0 and 1.5, Kumo-Tabular, TabAbax,
+Xiaomi-TabLDM and TabPFN-4 (through its API only), with CatBoost and XGBoost as further tree controls, are
 supplementary checks.
 
 Pre-training of small models under controlled priors and fine-tuning of TabICLv2 were
@@ -193,7 +198,12 @@ prior or from the architecture is left to later work.
   2026, `v4_default`): its weights and preprocessing were not seen, only the dose curve at
   eight members was run, and the hosted model can change without notice.
 - No prediction was recorded for the models measured in December 2026 (Kumo-Tabular,
-  TabAbax, Causilo 1.5, TabPFN-4). Their counts are descriptive and confirm nothing.
+  TabAbax, Causilo 1.5, Xiaomi-TabLDM, TabPFN-4). Their counts are descriptive and confirm
+  nothing.
+- Xiaomi-TabLDM is the only model measured on the GPU (RTX 2060, float32); every other
+  model in the December tables ran on the CPU. On the same cells the GPU and the CPU
+  differ by a median 2.5% in Q(0.999) for one member, a numerical difference and not a
+  choice of the method.
 - `crps` and `twcrps` in `common/metrics.py` are twice the plain mean pinball loss over
   the chosen levels, which on an uneven grid is not a quadrature of the CRPS integral. On
   a GPD with known CRPS they miss it by up to 2.5% on the 102 levels where they were used,

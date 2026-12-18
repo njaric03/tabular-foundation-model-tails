@@ -35,6 +35,8 @@ TABLE = [
     ('Kumo-Tabular', ['Kumo-Tabular'], 'dopunska provera'),
     ('TabAbax', ['TabAbax'], 'dopunska provera'),
     ('Causilo 1.5', ['Causilo-1.5'], 'dopunska provera'),
+    # Added 17.12.2026: on TabArena since September, missed in the pass above.
+    ('Xiaomi-TabLDM', ['Xiaomi-TabLDM'], r'dopunska provera; GPU, \texttt{float32}'),
     ('TabPFN-4', ['TabPFN-4'], r'dopunska provera; samo API (\texttt{v4\_default}), '
                                'mereno 6.12.2026, samo kriva doze'),
 ]
@@ -43,7 +45,8 @@ PACKAGE = {'TabPFN-V3': 'tabpfn', 'TabPFN-v3.5': 'tabpfn', 'TabPFN-v2.5': 'tabpf
            'XGB': 'xgboost', 'CB': 'catboost', 'EXAONE': 'exaone_tabular',
            'TabDPT': 'tabdpt', 'LimiX-2': 'limix', 'Causilo': 'causilo',
            'Kumo-Tabular': 'structured_data_models', 'TabAbax': 'tababax',
-           'Causilo-1.5': 'causilo', 'TabPFN-4': 'tabpfn_client'}
+           'Causilo-1.5': 'causilo', 'Xiaomi-TabLDM': 'Xiaomi_TabLDM',
+           'TabPFN-4': 'tabpfn_client'}
 # Rows of table 3.1 that hold two models get one row each in appendix A.
 LABEL = {'XGB': 'XGBoost', 'CB': 'CatBoost', 'TabPFN-v2.5': 'TabPFN-2.5',
          'TabPFN-v2.6': 'TabPFN-2.6'}

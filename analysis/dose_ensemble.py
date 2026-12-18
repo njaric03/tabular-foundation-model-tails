@@ -44,6 +44,9 @@ FILES = {("V3", 1): "clip_context_dose_v3_nest1.csv",
          ("Kumo", 8): "clip_context_dose_kumo_nest8.csv",
          ("TabAbax", 1): "clip_context_dose_tababax_nest1.csv",
          ("TabAbax", 8): "clip_context_dose_tababax_nest8.csv",
+         # Added 17.12.2026, on the GPU in float32 (common/adapters/tabldm.py).
+         ("TabLDM", 1): "clip_context_dose_tabldm_nest1.csv",
+         ("TabLDM", 8): "clip_context_dose_tabldm_nest8.csv",
          ("TabPFN-4", 8): "clip_context_dose_tabpfn4_nest8.csv"}
 
 
