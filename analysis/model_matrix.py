@@ -70,7 +70,7 @@ def latex(data):
     lines = [r'\begin{tabular}{@{}l >{\raggedright\arraybackslash}p{5.6cm} l l@{}}', r'\toprule',
              r'Model & Uloga & Članova ansambla & Poglavlja \\', r'\midrule']
     versions = [r'\begin{tabular}{@{}l l l l l@{}}', r'\toprule',
-                r'Model & Paket & Poglavlje 4 & Poglavlje 5 & Poglavlje 6 \\', r'\midrule']
+                r'Model & Biblioteka & Poglavlje 4 & Poglavlje 5 & Poglavlje 6 \\', r'\midrule']
     for i, (label, models, role) in enumerate(TABLE):
         # The two main models, the newer TabPFN and the tree control apart from the rest.
         if i == 4:

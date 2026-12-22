@@ -138,14 +138,14 @@ def latex(t, out):
             f"& \\multicolumn{{4}}{{c}}{{{LOSS}}} \\\\", r"\cmidrule(l){2-5}",
             r"& \multicolumn{2}{c}{Čist kontekst} & \multicolumn{2}{c}{Greška $\times 100$ u"
             r" jednom redu} \\", r"\cmidrule(lr){2-3}\cmidrule(l){4-5}",
-            r"Konfiguracija i korekcija & medijana & najgore ponavljanje & nasumičan red"
+            r"Konfiguracija i postupak & medijana & najgore ponavljanje & nasumičan red"
             r" & uticajan red \\"]
     # Fixed widths, so the long header sits over the five counts, and the thresholds in a
     # column of their own after them rather than in brackets beside a count.
     c = r">{\centering\arraybackslash}p{%scm}"
     pays = [r"\begin{tabular}{@{}l " + c % 1.45 * 5 + c % 2.6 + "@{}}", r"\toprule",
             r"& \multicolumn{5}{>{\centering\arraybackslash}p{8.9cm}}{Broj skupova podataka"
-            r" (od pet) prema udelu $p$ za koji korekcija smanjuje očekivani gubitak} & \\",
+            r" (od pet) prema udelu $p$ za koji obrada smanjuje očekivani gubitak} & \\",
             r"\cmidrule(lr){2-6}",
             r"Konfiguracija & za svako $p$ & za svako $p > 0$ & za $p > p^\ast$"
             r" & ni za jedno $p$ & bez razlike & pragovi $p^\ast$ \\"]
@@ -163,7 +163,7 @@ def latex(t, out):
         full = [r"\begin{tabular}{@{}l r r r r r r l@{}}", r"\toprule",
                 f"& \\multicolumn{{6}}{{c}}{{{LOSS}}} & \\\\", r"\cmidrule(lr){2-7}",
                 r"& \multicolumn{3}{c}{Čist kontekst} & \multicolumn{2}{c}{Nasumičan red}"
-                r" & \multicolumn{1}{c}{Uticajan red} & Korekcija \\",
+                r" & \multicolumn{1}{c}{Uticajan red} & Postupak \\",
                 r"\cmidrule(lr){2-4}\cmidrule(lr){5-6}\cmidrule(lr){7-7}",
                 r"Skup podataka & medijana & prosek & najgore & medijana & prosek & medijana"
                 r" & se isplati \\", r"\midrule"]
