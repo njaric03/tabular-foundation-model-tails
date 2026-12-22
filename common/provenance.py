@@ -65,7 +65,9 @@ ENV_KNOBS = ["MODELS", "MODEL", "SEEDS", "N_EST", "XI", "DOSES", "DOSE_MODE",
              # Kumo-Tabular checkpoint size and device; TabAbax device and Hub commit
              "KUMO_SIZE", "KUMO_DEVICE", "TABABAX_DEVICE", "TABABAX_REVISION",
              # Xiaomi-TabLDM device and local checkpoint, 17.12.2026
-             "TABLDM_DEVICE", "TABLDM_PATH", "TABLDM_AMP"]
+             "TABLDM_DEVICE", "TABLDM_PATH", "TABLDM_AMP",
+             # TabPFN in float32 when `fp32`, the package default when unset, 22.12.2026
+             "TABPFN_PRECISION"]
 
 COLUMNS = (["utc", "output", "script", "git_sha", "git_dirty", "python",
             "platform", "venv"]

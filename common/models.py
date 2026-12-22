@@ -85,6 +85,13 @@ TABPFN_Y = env.text("TABPFN_Y", "default")
 if TABPFN_Y not in ("default", "none"):
     raise ValueError(f"TABPFN_Y={TABPFN_Y!r}: expected default or none")
 
+# TABPFN_PRECISION=fp32 runs the local TabPFN generations in torch.float32. Unset or `auto`
+# leaves the package default, which on a GPU is fp16 autocast and on this CPU float32, so
+# every GPU row before 22.12.2026 was measured under autocast.
+TABPFN_PRECISION = env.text("TABPFN_PRECISION", "auto")
+if TABPFN_PRECISION not in ("auto", "fp32"):
+    raise ValueError(f"TABPFN_PRECISION={TABPFN_PRECISION!r}: expected auto or fp32")
+
 
 API_MODELS = {"TabPFN-4"}
 
@@ -125,6 +132,9 @@ def tabpfn_regressor(name: str, seed: int, n_est: int):
         kw["categorical_features_indices"] = list(CATEGORICAL_INDICES)
     if TABPFN_Y == "none":
         kw["inference_config"] = {"REGRESSION_Y_PREPROCESS_TRANSFORMS": (None,)}
+    if TABPFN_PRECISION == "fp32":
+        import torch
+        kw["inference_precision"] = torch.float32
     return TabPFNRegressor(**kw)
 
 
