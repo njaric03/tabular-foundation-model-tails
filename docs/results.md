@@ -154,7 +154,7 @@ log of the context target, is measured beside it from 21 October 2026. TabPFN-3 
 TabICLv2 run with one ensemble member unless a result says eight, the package default of
 both. TabPFN v2.5, v2.6
 and 3.5, EXAONE-Tabular, TabDPT, LimiX-2, Causilo 1.0 and 1.5, Kumo-Tabular, TabAbax,
-Xiaomi-TabLDM and TabPFN-4 (through its API only), with CatBoost and XGBoost as further tree controls, are
+Xiaomi-TabLDM and TabPFN-4 (through its API only), with CatBoost, XGBoost and LightGBM as further tree controls, are
 supplementary checks.
 
 Pre-training of small models under controlled priors and fine-tuning of TabICLv2 were

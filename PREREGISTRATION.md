@@ -3301,3 +3301,48 @@ of 2e-5 of the quantile (at most 1.8% on single rows at 0.999); both readouts ab
 the replica. Not covered: TabPFN-3.5, the per-member target normalisation of 10.0.0,
 and the insurance tables.
 ```
+
+## Four tree controls, fixed and tuned, 22.12.2026
+
+Written on 23.12.2026, after the runs and after their results were read. No prediction was
+written before them, so every number here is post hoc and descriptive and confirms nothing.
+GBM stays the preregistered control; XGBoost, CatBoost, LightGBM and all four tuned
+variants were added afterwards. Generator only; the public tables were not run.
+
+The fixed configurations are those of `common/models.py`. LightGBM's were chosen on the day
+of the run: 200 trees, depth 3 and learning rate 0.1 as GBM, the package defaults otherwise,
+which means at least 20 rows in a leaf against GBM's 1. The tuned variants follow
+`common/tuned.py`: one search per generator setting on one clean context (seed 6000, used
+by no measurement), 30 random combinations, 3 folds, pinball at 0.99, then frozen for every
+arm, dose and level (`results/trees/`). Runners `run/gbm_tuned.sh`, `run/xgb_2212.sh`,
+`run/catboost_synthetic.sh` and `run/lightgbm.sh`, on Linux, one thread per fit except
+CatBoost, whose output does not depend on the thread count.
+
+```text
+Medians over 20 seeds, xi 0.7, expected pinball at 0.99 over the whole test set. The
+shares come from the mean slope over 20 seeds (`shape_of_x`, `scale_of_x`), the rest from
+`legit_segment` at M = 1. Row cost is an sd shift of 20 against the clean context, with
+the number of seeds in which the loss rises.
+
+                shape  scale  clean loss  row cost          clip_200 vs raw
+                share  share                                under the row
+  GBM            45%    87%     1.483       +0.0% (11/20)     -0.2%
+  XGB            46%    90%     1.542      +28.7% (17/20)    -23.5%
+  CB             60%    97%     2.926     +237.0% (20/20)    -70.0%
+  LGBM           53%    93%     1.550      +25.8% (19/20)    -21.1%
+  GBM-tuned      10%    60%     1.457       +0.3% (12/20)     -0.6%
+  XGB-tuned      10%    47%     1.478      +20.5% (20/20)    -17.4%
+  CB-tuned       24%    61%     1.482      +33.7% (18/20)    -24.8%
+  LGBM-tuned     38%    72%     1.456       +0.5% (12/20)     -0.6%
+```
+
+What they show. One extreme row leaves GBM's loss at 0.99 where it was, but not that of the
+other three fixed libraries, so the resistance is GBM's and not that of trees in general.
+At 0.999 GBM pays too (+23.4%, 15 of 20 seeds). Tuning lowers the clean loss at M = 1 in
+all four, by 1.4% for GBM and by half for CatBoost, whose fixed configuration is about
+twice the others there. At M = 20 it raises it for GBM (+1.3%) and XGBoost (+10.0%).
+
+Tuning on the loss at 0.99 alone lowers both shares in every library. Decision of
+22.12.2026, made after seeing this: the fixed trees are the control for the shape and scale
+shares, and the tuned ones are reported only for the loss at 0.99. The tuning rule was not
+changed and nothing was measured again.
