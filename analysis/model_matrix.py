@@ -23,12 +23,13 @@ TABLE = [
     ('TabPFN-3', ['TabPFN-V3'], 'glavni model'),
     ('TabPFN-3.5', ['TabPFN-v3.5'], 'novija verzija'),
     ('TabICLv2', ['TabICLv2'], 'glavni model'),
-    ('GBM', ['GBM'], 'kontrola na stablima'),
-    ('XGBoost, CatBoost', ['XGB', 'CB'], 'dopunske kontrole'),
+    ('GBM', ['GBM'], 'referentna metoda'),
+    ('XGBoost, CatBoost', ['XGB', 'CB'], 'dopunske referentne metode'),
+    # Added 22.12.2026 and measured on the generator only, never on the real data sets.
+    ('LightGBM', ['LGBM'], 'dopunska referentna metoda; samo sintetički podaci'),
     ('TabPFN-2.5, TabPFN-2.6', ['TabPFN-v2.5', 'TabPFN-v2.6'], 'dopunska provera'),
     ('EXAONE-Tabular', ['EXAONE'], 'dopunska provera'),
     ('TabDPT', ['TabDPT'], 'dopunska provera'),
-    ('LimiX-2', ['LimiX-2'], 'dopunska provera'),
     ('Causilo', ['Causilo'], 'dopunska provera'),
     # Added to TabArena from September to November 2026, measured 6 and 7.12.2026
     # (run/models_2612.sh). TabPFN-4 has no weights to download: the hosted model, one day.
@@ -43,14 +44,14 @@ TABLE = [
 PACKAGE = {'TabPFN-V3': 'tabpfn', 'TabPFN-v3.5': 'tabpfn', 'TabPFN-v2.5': 'tabpfn',
            'TabPFN-v2.6': 'tabpfn', 'TabICLv2': 'tabicl', 'GBM': 'scikit_learn',
            'XGB': 'xgboost', 'CB': 'catboost', 'EXAONE': 'exaone_tabular',
-           'TabDPT': 'tabdpt', 'LimiX-2': 'limix', 'Causilo': 'causilo',
+           'TabDPT': 'tabdpt', 'LGBM': 'lightgbm', 'Causilo': 'causilo',
            'Kumo-Tabular': 'structured_data_models', 'TabAbax': 'tababax',
            'Causilo-1.5': 'causilo', 'Xiaomi-TabLDM': 'Xiaomi_TabLDM',
            'TabPFN-4': 'tabpfn_client'}
 # Rows of table 3.1 that hold two models get one row each in appendix A.
-LABEL = {'XGB': 'XGBoost', 'CB': 'CatBoost', 'TabPFN-v2.5': 'TabPFN-2.5',
+LABEL = {'XGB': 'XGBoost', 'LGBM': 'LightGBM', 'CB': 'CatBoost', 'TabPFN-v2.5': 'TabPFN-2.5',
          'TabPFN-v2.6': 'TabPFN-2.6'}
-TREES = ('GBM', 'XGB', 'CB')
+TREES = ('GBM', 'XGB', 'LGBM', 'CB')
 # The three parts of the thesis by results/ folder; side checks and rechecks are left out.
 CHAPTERS = {'h1_shape_vs_scale': '4', 'h2_leverage': '5', 'h3_repair': '6'}
 
