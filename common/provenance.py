@@ -25,7 +25,9 @@ PACKAGES = ["numpy", "pandas", "scipy", "scikit-learn", "torch", "tabpfn",
             # December 2026
             "structured-data-models", "tababax", "tabpfn-client",
             # 17.12.2026
-            "Xiaomi-TabLDM"]
+            "Xiaomi-TabLDM",
+            # 22.12.2026
+            "lightgbm"]
 
 # Distribution names that differ from the PACKAGES spelling. PACKAGES also names the
 # column (`v_exaone_tabular`), and renaming a column would break the header, so the

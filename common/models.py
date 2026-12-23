@@ -13,13 +13,14 @@ from __future__ import annotations
 
 import numpy as np
 
-from common import env
+from common import env, tuned
 
 # Other spellings that older MODELS= invocations used.
 SYNONYMS = {
     "TabPFNv3": "TabPFN-V3", "TabPFN-v3": "TabPFN-V3",
     "TabPFNv2": "TabPFN-v2.5", "TabICL": "TabICLv2",
     "GradientBoosting": "GBM", "XGBoost": "XGB", "CatBoost": "CB",
+    "LightGBM": "LGBM",
     "TabPFN-3.5": "TabPFN-v3.5", "TabPFN-3.5-Fast": "TabPFN-v3.5-Fast",
     "Kumo": "Kumo-Tabular", "KumoTabular": "Kumo-Tabular",
     "TabLDM": "Xiaomi-TabLDM",
@@ -56,7 +57,7 @@ NANOTABPFN += [f"nanoTabPFN-A{a}B0-s{s}" for a in ("T", "C") for s in (92, 93)]
 TABICL_FT = [f"TabICLv2-FT-A{a}-s{s}" for a in (0, 1) for s in (1, 2)]
 TABICL_FT_DIR = ".cache/tfmp/tabicl_ft"
 
-SUPPORTED = ["GBM", "XGB", "CB", "TabICLv2", "TabPFN-V3", "TabPFN-v2.5",
+SUPPORTED = ["GBM", "XGB", "CB", "LGBM", "TabICLv2", "TabPFN-V3", "TabPFN-v2.5",
              "TabPFN-v2.6", "EXAONE", "TabDPT", "TabFM",
              "TabPFN-v3.5", "TabPFN-v3.5-Fast", "Causilo", "LimiX-2",
              # December 2026, TabArena v0.1.9.21: two 999-quantile heads
@@ -66,7 +67,7 @@ SUPPORTED = ["GBM", "XGB", "CB", "TabICLv2", "TabPFN-V3", "TabPFN-v2.5",
              # through Prior Labs' API only, its weights are not released
              "TabPFN-4",
              # a decision model with no numeric output, in `exceedance` only
-             "Laya"] + NANOTABPFN + TABICL_FT
+             "Laya"] + NANOTABPFN + TABICL_FT + tuned.NAMES
 
 # Levels on which a quantile head is read back as a distribution function in `exceedance`.
 GRID = np.round(np.arange(1, 1000) / 1000, 3)
@@ -152,6 +153,17 @@ def tabicl_regressor(seed: int, n_est: int, name: str = "TabICLv2"):
     return TabICLRegressor(**kw)
 
 
+def lgbm_regressor(seed: int, **params):
+    """An unfitted LGBMRegressor, seeded, at GBM's depth and learning rate and otherwise at
+    the package defaults. `n_jobs=0` leaves the thread count to OMP_NUM_THREADS; the default
+    takes every physical core. `deterministic` with a fixed histogram layout keeps a fit
+    from depending on which layout happened to time faster."""
+    from lightgbm import LGBMRegressor
+    kw = dict(max_depth=3, learning_rate=0.1, random_state=seed, n_jobs=0, verbosity=-1,
+              deterministic=True, force_col_wise=True)
+    return LGBMRegressor(**{**kw, **params})
+
+
 def tabpfn_quantiles(m, X, levels) -> np.ndarray:
     """(n, len(levels)) from a fitted TabPFNRegressor, which returns one array per level."""
     return np.stack([np.asarray(a, dtype=float) for a in
@@ -219,6 +231,9 @@ def quantiles(name: str, Xtr, ytr, Xte, seed: int, levels, n_est: int = 1) -> np
         m.fit(Xtr, ytr)
         return tabpfn_quantiles(m, Xte, levels)
 
+    if name in tuned.NAMES:
+        return tuned.quantiles(name, Xtr, ytr, Xte, seed, levels)
+
     if name == "XGB":
         import xgboost as xgb
         m = xgb.XGBRegressor(objective="reg:quantileerror",
@@ -250,6 +265,13 @@ def quantiles(name: str, Xtr, ytr, Xte, seed: int, levels, n_est: int = 1) -> np
             .fit(Xtr, ytr).predict(Xte)
             for a in levels])
 
+    if name == "LGBM":
+        # One model per level, as GBM.
+        return np.column_stack([
+            lgbm_regressor(seed, objective="quantile", alpha=a, n_estimators=200)
+            .fit(Xtr, ytr).predict(Xte)
+            for a in levels]).astype(float)
+
     raise NotImplementedError(f"{name} has no quantile head; use mean() instead.")
 
 
@@ -258,6 +280,9 @@ def mean(name: str, Xtr, ytr, Xte, seed: int, n_est: int = 1) -> np.ndarray:
     name = normalise(name)
     Xtr, Xte = np.asarray(Xtr, float), np.asarray(Xte, float)
     ytr = np.asarray(ytr, float)
+
+    if name in tuned.NAMES:
+        raise NotImplementedError(f"{name} is tuned for quantiles; its mean is not defined")
 
     if name == "TabFM":
         from common.adapters import tabfm
@@ -291,6 +316,11 @@ def mean(name: str, Xtr, ytr, Xte, seed: int, n_est: int = 1) -> np.ndarray:
         from catboost import CatBoostRegressor
         m = CatBoostRegressor(iterations=500, depth=6, learning_rate=0.1,
                               random_seed=seed, verbose=False, allow_writing_files=False)
+        m.fit(Xtr, ytr)
+        return np.asarray(m.predict(Xte), dtype=float)
+
+    if name == "LGBM":
+        m = lgbm_regressor(seed, n_estimators=300)
         m.fit(Xtr, ytr)
         return np.asarray(m.predict(Xte), dtype=float)
 

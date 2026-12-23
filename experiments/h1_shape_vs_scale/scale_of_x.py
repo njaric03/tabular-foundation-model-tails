@@ -14,7 +14,7 @@ import time
 import numpy as np
 import pandas as pd
 
-from common import append, env, generator, gradients, metrics, models, paths, quiet, tables
+from common import append, env, generator, gradients, metrics, models, paths, quiet, tables, tuned
 
 quiet.silence()
 
@@ -34,6 +34,7 @@ KEY = ["model", "seed", "tercile", "n_est", "n_train"]
 
 def main():
     t0 = time.time()
+    tuned.use(xi=generator.XI_OF_X, n_train=N_TRAIN)
     done = append.done(OUTPUT, KEY)
     if done:
         print(f"resuming, {len(done)} cells already measured", flush=True)

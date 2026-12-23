@@ -76,6 +76,7 @@ from common import (
     runner,
     tables,
     transforms,
+    tuned,
 )
 
 quiet.silence()
@@ -127,6 +128,7 @@ def design(cell):
 
 
 def measure(cell):
+    tuned.use(xi=cell["xi"], n_train=cell["n_train"])
     (X, y, g, _), (Xc, yc, _, _), (Xt, yt, gt, st) = design(cell)
     if cell["sd_shift_target"] > 1.0:
         y0 = metrics.y0_for_sd_shift(y, cell["sd_shift_target"])

@@ -65,6 +65,7 @@ from common import (
     runner,
     tables,
     transforms,
+    tuned,
 )
 
 quiet.silence()
@@ -121,6 +122,7 @@ def measure(cell):
     xi, variant, c, target, seed = (cell[k] for k in ("xi", "variant", "clip_c",
                                                       "sd_shift_target", "seed"))
     rng = np.random.default_rng(seed)
+    tuned.use(xi=cell["xi"], n_train=cell["n_train"])
     train = generator.gpd(cell["n_train"], rng, xi=xi, clip=True)
     test = generator.gpd(cell["n_test"], rng, xi=xi, clip=True)
 

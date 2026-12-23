@@ -22,7 +22,7 @@ equals the dose, the axis the prevalence survey is measured on (worst of 99 tabl
 import numpy as np
 import pandas as pd
 
-from common import env, generator, leverage, metrics, models, paths, quiet, runner, tables
+from common import env, generator, leverage, metrics, models, paths, quiet, runner, tables, tuned
 
 quiet.silence()
 
@@ -60,6 +60,7 @@ _clean: dict = {}
 def measure(cell):
     xi, name, seed, dose = cell["xi"], cell["model"], cell["seed"], cell["dose"]
     rng = np.random.default_rng(seed)
+    tuned.use(xi=xi, n_train=cell["n_train"])
     train = generator.gpd(cell["n_train"], rng, xi=xi, clip=True)
     test = generator.gpd(N_TEST, rng, xi=xi, clip=True)
 

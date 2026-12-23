@@ -101,6 +101,7 @@ from common import (
     runner,
     tables,
     transforms,
+    tuned,
 )
 
 quiet.silence()
@@ -157,6 +158,7 @@ def design(cell):
 
 
 def measure(cell):
+    tuned.use(xi=cell["xi"], n_train=cell["n_train"])
     X, y, g, Xte, yte, g_te, sigma = design(cell)
     natural = float(metrics.sd_shift(y))
     if cell["sd_shift_target"] > 1.0:
