@@ -3336,8 +3336,9 @@ the number of seeds in which the loss rises.
   LGBM-tuned     38%    72%     1.456       +0.5% (12/20)     -0.6%
 ```
 
-What they show. One extreme row leaves GBM's loss at 0.99 where it was, but not that of the
-other three fixed libraries, so the resistance is GBM's and not that of trees in general.
+What they show. One extreme row leaves the loss at 0.99 of GBM, fixed and tuned, and of the
+tuned LightGBM about where it was, and raises that of the other five, so resistance to the
+row depends on the library and its settings and is not a property of trees in general.
 At 0.999 GBM pays too (+23.4%, 15 of 20 seeds). Tuning lowers the clean loss at M = 1 in
 all four, by 1.4% for GBM and by half for CatBoost, whose fixed configuration is about
 twice the others there. At M = 20 it raises it for GBM (+1.3%) and XGBoost (+10.0%).
