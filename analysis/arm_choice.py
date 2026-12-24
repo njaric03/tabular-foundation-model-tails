@@ -14,8 +14,12 @@ policies are compared by the ratio of those means per table and by its geometric
 over the tables; a table is one unit. The oracle takes the lowest of the three losses in
 every repeat. It is chosen on the test rows, so it is a bound and not a method.
 
+The runs on the GPU (`run/arm_choice.sh gpu`) use the test tables and the same choices; a
+configuration is a model with its number of members, written `TabPFN-V3 x8`.
+
     python -m analysis.arm_choice rule pilot|test     the choices, no model
     python -m analysis.arm_choice pilot|test          the comparison and the verdicts
+    python -m analysis.arm_choice gpu                 the same for the runs on the GPU
 """
 import sys
 
@@ -69,8 +73,13 @@ def write_rule(part):
 
 def losses(part, level="pb99"):
     """One row per model, table, repeat and context with the loss of every policy."""
-    files = sorted(DIR.glob(f"arm_choice_{part}_[0-9]*.csv"))
+    gpu = part == "gpu"
+    part = "test" if gpu else part
+    files = sorted(DIR.glob("arm_choice_test_*_gpu_fp32.csv" if gpu
+                            else f"arm_choice_{part}_[0-9]*.csv"))
     d = tables.ok_rows(pd.concat([pd.read_csv(f) for f in files], ignore_index=True))
+    if gpu:
+        d["model"] = d.model + " x" + d.n_est.astype(str)
     w = d.pivot_table(index=["model", "dataset", "repeat", "context"], columns="arm",
                       values=level).dropna().reset_index()
     w = w.merge(pd.read_csv(rule_file(part)), on=["dataset", "repeat", "context"])
@@ -124,6 +133,8 @@ def report(part):
               .to_string())
     if part == "test":
         verdicts(w)
+    if part == "gpu":
+        verdicts_gpu(w)
 
 
 def verdicts(w):
@@ -152,6 +163,39 @@ def verdicts(w):
     g = geo(ratios(w, "GBM", "rule", "log"))
     verdict("G1", abs(g.clean - 1) <= 0.02, f"GBM clean rule/log {g.clean - 1:+.1%}")
     verdict("G2", g.visible > 1, f"GBM visible rule/log {g.visible - 1:+.1%}")
+
+
+def verdicts_gpu(w):
+    """F1 to F5 for the TabPFN configurations and I1 for TabICLv2 at eight members; a
+    configuration that was not run is skipped."""
+    print("\n=== verdicts ===")
+    have = set(w.model.unique())
+    pfn = [m for m in ("TabPFN-V3 x1", "TabPFN-V3 x8", "TabPFN-v3.5 x1", "TabPFN-v3.5 x8")
+           if m in have]
+    rise = {}
+    for m in pfn:
+        rl, rr, rc = (geo(ratios(w, m, "rule", b)) for b in ("log", "raw", "clip"))
+        n = len(ratios(w, m, "rule", "raw"))
+        verdict("F1", rl.clean < 1 and rl.visible < 1,
+                f"{m}, {n} tables: rule/log clean {rl.clean - 1:+.1%}, "
+                f"visible {rl.visible - 1:+.1%}")
+        verdict("F2", abs(rr.clean - 1) <= 0.01 and rr.visible < 1 and rr.random < 1,
+                f"{m}: rule/raw " + ", ".join(f"{k} {v - 1:+.1%}" for k, v in rr.items()))
+        verdict("F3", rc.visible >= 0.99, f"{m}: rule/clip visible {rc.visible - 1:+.1%}")
+        worst = [ratios(w, m, a, "raw").clean.max() for a in ("rule", "log")]
+        verdict("F4", worst[0] < worst[1],
+                f"{m}: clean, worst rule/raw {worst[0] - 1:+.1%}, log/raw {worst[1] - 1:+.1%}")
+        r = w[w.model == m].groupby(["dataset", "context"]).raw.mean().unstack("context")
+        rise[m] = geo(r.visible / r.clean)
+    if {"TabPFN-V3 x1", "TabPFN-v3.5 x8"} <= set(rise):
+        a, b = rise["TabPFN-v3.5 x8"], rise["TabPFN-V3 x1"]
+        verdict("F5", a < b, f"raw visible/clean: TabPFN-v3.5 x8 {a - 1:+.1%}, "
+                             f"TabPFN-V3 x1 {b - 1:+.1%}")
+    if "TabICLv2 x8" in have:
+        rl, rc = (geo(ratios(w, "TabICLv2 x8", "rule", b)) for b in ("log", "clip"))
+        verdict("I1", rl.clean < 1 and rl.visible < 1 and rc.visible > 1,
+                f"TabICLv2 x8: rule/log clean {rl.clean - 1:+.1%}, visible "
+                f"{rl.visible - 1:+.1%}; rule/clip visible {rc.visible - 1:+.1%}")
 
 
 if __name__ == "__main__":

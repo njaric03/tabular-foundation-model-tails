@@ -3730,3 +3730,49 @@ measured. Seventeen of the 25 tables are light-tailed general regression tables,
 test says more about when not to take the log than about claims. No unseen table of claim
 amounts was available, and the insurance tables, where the log beats the cap, were used
 to make the rule. The threshold and the cap come from 13 tables and were not varied.
+
+## The rule that picks the arm, on TabPFN and at eight members, 24.12.2026
+
+Drafted with Claude and written before any row of these runs, after the outcome above.
+The rule, its threshold, the 25 test tables, the draws and the choices in
+`arm_choice_test_rule.csv` stay as they are; nothing is fitted again. No probe was run:
+the cloud machine has no licence for TabPFN's weights, so for TabPFN these are blind
+predictions, guided by TabICLv2's outcome and by the insurance tables.
+
+`run/arm_choice.sh gpu MODEL N`, on the GPU in float32: TabPFN-V3 and TabPFN-v3.5 at one
+and at eight members, and TabICLv2 at eight, each one process with its own output
+`arm_choice_test_<model>_nest<N>_gpu_fp32.csv`. Verdicts from
+`python -m analysis.arm_choice gpu`, units and ratios as above. If the night does not fit
+all five, the order is TabPFN-V3 at one and at eight, TabICLv2 at eight, TabPFN-v3.5 at
+eight and at one, and a configuration that was not finished on all 25 tables gets no
+verdict. A table that does not fit the GPU's memory is left out of that configuration and
+named.
+
+For each of the four TabPFN configurations.
+
+F1. Against always taking the log the rule's geometric mean is below 1 on the clean
+    context and under the visible error.
+F2. Against raw it is within 1% on the clean context and below 1 under the visible and the
+    random error.
+F3. The rule does not beat always capping under the visible error: the geometric mean of
+    rule over cap is at least 0.99. This is T5's failure, predicted to repeat.
+F4. On the clean context the rule's worst table against raw is better than the log's worst.
+
+Across configurations.
+
+F5. The visible row costs TabPFN-v3.5 at eight members less than TabPFN-V3 at one: the
+    geometric mean of raw's loss under the visible error over its clean loss is smaller.
+
+TabICLv2 at eight members.
+
+I1. T3 and T5 repeat: the rule is below the log on the clean context and under the visible
+    error, and above always capping under the visible error.
+
+How it is read. F1 and F4 failing for a configuration means the log does not fail there on
+a target it does not suit, and the rule's insurance is not needed for that configuration.
+F3 failing, with the rule more than 1% below the cap, would be the first case where the
+rule beats every fixed choice on unseen tables. Each configuration is read alone; a
+prediction that holds in two of four is reported as two of four.
+
+Reported without a rule: the tables behind each geometric mean, the oracle, the 0.999
+level, GPU against CPU for TabICLv2 at one member if it is run.

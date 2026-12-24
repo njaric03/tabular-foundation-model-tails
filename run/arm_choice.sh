@@ -7,9 +7,27 @@
 #
 #     sh run/arm_choice.sh pilot 1..4     the eight development tables, 5 repeats
 #     sh run/arm_choice.sh test 1..5      the 25 test tables, 10 repeats
+#     sh run/arm_choice.sh gpu MODEL N    the 25 test tables on the GPU in float32, one
+#                                         model at N members, one process
 set -x
 export OMP_NUM_THREADS=${THREADS:-1} MKL_NUM_THREADS=${THREADS:-1}
 PY=${PY:-.venvs/tfm/bin/python}
+
+ALL="black_friday,564_fried,Parkinsons_Telemonitoring,year,BNG(stock),colleges,superconduct"
+ALL="$ALL,IEEE80211aa-GATS,dataset_sales,MiamiHousing2016,Bike_Sharing_Demand,sulfur,fifa"
+ALL="$ALL,227_cpu_small,abalone,503_wind,SAT11-HAND-runtime-regression,1199_BNG_echoMonths"
+ALL="$ALL,house_sales,1193_BNG_lowbwt,particulate-matter-ukair-2017,houses,NASA_PHM2008"
+ALL="$ALL,kin8nm,BIAS_CORRECTION"
+if [ "$1" = gpu ]; then
+  # TabPFN maps bin borders outside the range of its inverse to NaN with a warning.
+  unset TFM_STRICT
+  export OMP_NUM_THREADS=${THREADS:-4} MKL_NUM_THREADS=${THREADS:-4}
+  export TABPFN_DEVICE=cuda TABPFN_PRECISION=fp32 TABICL_DEVICE=cuda TABICL_PRECISION=fp32
+  DATASETS="$ALL" MODELS=$2 ARMS=raw,clip,log REPEATS=10 N_FIT=2000 N_TEST=1000 \
+    N_EST=$3 CLIP_C=200 OUTPUT=arm_choice_test_$2_nest$3_gpu_fp32.csv \
+    ${PY:-.venvs/tfm/Scripts/python.exe} -u experiments/h3_repair/unit_error_confirm.py
+  exit
+fi
 
 case "$1-$2" in
 pilot-1) T=bank8FM,218_house_8L ;;
