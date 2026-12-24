@@ -45,7 +45,13 @@ def rules(name, letter, suffix, tolerance, judged=True, direction=False):
     far = d[d.dose == FAR]
 
     worst = float(d[[f"equiv_{t}" for t in TAGS]].max().max())
-    say(letter + "0" + suffix, worst <= tolerance, f"largest relative gap {worst:.1e}")
+    gap = float(d[[f"gap_{t}" for t in TAGS]].max().max())
+    if letter == "L":
+        say("L0" + suffix, worst <= tolerance, f"largest relative gap {worst:.1e}")
+        print(f"     post hoc, largest gap in units of the mean target: {gap:.1e}")
+    else:
+        say("P0" + suffix, gap <= tolerance, f"largest gap in units of the mean target "
+                                             f"{gap:.1e}; largest relative gap {worst:.1e}")
 
     ok = inside(far, "slope") & (far[[f"corr_{t}" for t in TAGS]] >= 0.99).all(axis=1)
     text, by = counts(far, ok)
@@ -78,8 +84,8 @@ def main():
     rules("large_extreme_tabicl_nest1.csv", "L", "", 1e-3, direction=True)
     rules("large_extreme_tabicl_nest8.csv", "L", "/8", 1e-3)
     for m in TABPFN:
-        rules(f"large_extreme_{m}_nest1.csv", "P", "", 1e-2, direction=True)
-        rules(f"large_extreme_{m}_nest8.csv", "P", "/8", 1e-2, judged=False)
+        rules(f"large_extreme_{m}_nest1.csv", "P", "", 1e-3, direction=True)
+        rules(f"large_extreme_{m}_nest8.csv", "P", "/8", 1e-3, judged=False)
 
 
 if __name__ == "__main__":

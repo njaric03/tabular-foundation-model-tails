@@ -3487,9 +3487,10 @@ the estimate may not be continuous there: no prediction is made, the rows are re
 XI=0.3,0.7,0.9, ten seeds, 2000 context rows, sd shifts 4, 20, 50, 1000, 5000, 20000,
 outputs `large_extreme_<model>_nest1.csv` and `large_extreme_<model>_nest8.csv`.
 
-P0. `equiv` is at most 1e-2 at every level in every cell at one member. The bound is
-    looser than L0 because the numerics of the bin readout in float32 are not known
-    here. If it fails the other rules are not read for that model.
+P0. `gap` is at most 1e-3 at every level in every cell at one member, where `gap` is
+    the largest difference over the test rows between the prediction on
+    (0, ..., 0, 1e6) / 1e6 and D, in units of 1 / (n + 1), the mean of the targets
+    (0, ..., 0, 1). If it fails the other rules are not read for that model.
 P1. As L1, at one member, for each of the two models.
 P2. As L2, at one member, for each of the two models.
 P3. As L3, at one member, for each of the two models: at xi 0.7 and 0.9 the median
@@ -3500,3 +3501,11 @@ P3. As L3, at one member, for each of the two models: at xi 0.7 and 0.9 the medi
 Eight members (printed as P0/8 to P2/8 with no verdict) are exploratory. A row where the
 bin readout returns NaN keeps its reason or its NaN and counts as a seed that does not
 pass.
+
+P0 was rewritten on the same day, after the one-member TabICLv2 file and before any
+TabPFN row. It first read "`equiv` is at most 1e-2", the relative gap of L0. The TabICLv2
+file showed that measure to be ill-posed: D crosses zero at the levels 0.5 and 0.9 (it is
+negative on about half of the test rows at 0.5), so the largest relative gap is unbounded
+by construction, and L0 fails as written although the two predictions differ by at most
+1% of the median |D|. L0 keeps its wording and its verdict. `gap` was added to the script
+as a column, and the TabICLv2 file, not yet committed, was measured again with it.

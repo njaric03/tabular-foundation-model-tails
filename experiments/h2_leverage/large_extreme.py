@@ -11,7 +11,10 @@ where D(x) is the model's own prediction on the context with the targets (0, ...
 and neither D nor the weights a_i depend on the clean targets. The script measures D with
 one extra fit and compares it with the response to the row at each dose:
 
-    equiv_*   largest relative gap between the prediction on (0, ..., 0, C) / C and D
+    gap_*     largest gap over the test rows between the prediction on (0, ..., 0, C) / C
+              and D, in units of 1 / (n + 1), the mean of the targets (0, ..., 0, 1);
+              equiv_* is the largest relative gap, which is not defined where D
+              crosses zero
     slope_*   median over the test rows of (q - q_ref) / (M - M_ref) / D, against the
               fit at REF_DOSE, and corr_* the correlation of that slope with D
     ratio_*   median over the test rows of (ybar + (M - ybar) * D) / q
@@ -31,7 +34,7 @@ quiet.silence()
 
 LEVELS = [0.5, 0.9, 0.99, 0.999]
 TAGS = ["q50", "q90", "q99", "q999"]
-STATS = ["clean", "d", "equiv", "q", "ratio", "slope", "corr"]
+STATS = ["clean", "d", "equiv", "gap", "q", "ratio", "slope", "corr"]
 SCALE = 1e6
 REF_DOSE = 5000.0
 N_TEST = 900
@@ -88,6 +91,7 @@ def measure(cell):
         r[f"clean_{t}"] = float(np.median(s["clean"][:, j]))
         r[f"d_{t}"] = float(np.median(unit[:, j]))
         r[f"equiv_{t}"] = float(np.max(np.abs(s["scaled"][:, j] / unit[:, j] - 1)))
+        r[f"gap_{t}"] = float(np.max(np.abs(s["scaled"][:, j] - unit[:, j])) * (len(train.y) + 1))
         r[f"q_{t}"] = float(np.median(q[:, j]))
         r[f"ratio_{t}"] = float(np.median((ybar + (y0 - ybar) * unit[:, j]) / q[:, j]))
         if not is_ref:
