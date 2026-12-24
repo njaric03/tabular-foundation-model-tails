@@ -3509,3 +3509,51 @@ negative on about half of the test rows at 0.5), so the largest relative gap is 
 by construction, and L0 fails as written although the two predictions differ by at most
 1% of the median |D|. L0 keeps its wording and its verdict. `gap` was added to the script
 as a column, and the TabICLv2 file, not yet committed, was measured again with it.
+
+## The large-extreme law on TabICLv2, outcome, 24.12.2026
+
+Both files are complete, 180 cells each, no failed cell, tabicl 2.1.1 on the CPU of a
+Linux machine at four threads. The one-member file was measured twice, before and after
+the column `gap` was added; the shared columns agree exactly.
+
+```text
+At a shift of 20000, range over the 30 contexts (3 xi, 10 seeds):
+
+                       one member            eight members
+  level             slope/D   formula/q    slope/D   formula/q
+  0.5            1.000-1.001  0.967-1.011  0.998-1.001  0.970-1.005
+  0.9            0.992-0.996  1.004-1.024  0.991-0.994  1.001-1.028
+  0.99           0.990-0.994  1.000-1.007  0.990-0.994  1.000-1.007
+  0.999          1.000-1.001  1.000-1.001  1.000-1.001  1.000-1.001
+  smallest corr     0.997                    0.996
+
+Median Q(0.99) with the row over the clean one, one member, median over seeds:
+  shift      4      20     50     1000   5000   20000
+  xi 0.3   0.887  0.890  0.818  0.453  1.057   3.753
+  xi 0.7   0.965  0.807  0.642  0.422  1.225   4.526
+  xi 0.9   0.955  0.655  0.562  0.613  1.946   7.316
+```
+
+L0  FAILS as written, at one member (largest relative gap 49) and at eight (1.9). The
+    rule was ill-posed: D crosses zero at the levels 0.5 and 0.9, so a relative gap has no
+    bound. Post hoc, the largest gap in units of the mean target is 3.8e-4 at one member
+    and 5.1e-4 at eight.
+L1  HOLDS, 10 of 10 seeds at each xi.
+L2  HOLDS, 10 of 10 seeds at each xi.
+L3  HOLDS, below the clean value at a shift of 50 and above it at 20000 in 10 of 10 seeds
+    at xi 0.7 and at 0.9.
+L4  FAILS as written, because it includes L0. L1 and L2 hold at eight members in 10 of 10
+    seeds at each xi.
+
+L0 said the other rules are not read if it fails. They are reported all the same, with
+that said: the failure is of the measure, not of the equivariance, but this reading was
+made after the result. What it shows. The slope of the response at a large added value
+is the model's prediction on the targets (0, ..., 0, 1), within 1% at every level, at
+one and at eight members. D is nearly the same in all 30 contexts, since it does not
+depend on the clean targets: the median is 2.6e-7 at 0.5, 3.4e-6 at 0.9, 1.6e-5 at 0.99
+and 4.2e-4 at 0.999, the last between 4.09e-4 and 4.41e-4. The limits. The linear term
+is small at the shifts data contain: at a shift of 50 it raises Q(0.999) by 0.95 clean
+sd where the measured rise is 3.6 to 4.6, and Q(0.99) by 0.03 where the measured change
+is a fall of 0.7 to 1.0. So the expansion describes the regime beyond a shift of about
+5000 and only the direction of what happens below it. At a shift of 1000 the formula is
+still off by 27% at 0.99.
