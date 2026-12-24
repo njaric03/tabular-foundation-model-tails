@@ -69,7 +69,9 @@ ENV_KNOBS = ["MODELS", "MODEL", "SEEDS", "N_EST", "XI", "DOSES", "DOSE_MODE",
              # Xiaomi-TabLDM device and local checkpoint, 17.12.2026
              "TABLDM_DEVICE", "TABLDM_PATH", "TABLDM_AMP",
              # TabPFN in float32 when `fp32`, the package default when unset, 22.12.2026
-             "TABPFN_PRECISION"]
+             "TABPFN_PRECISION",
+             # TabICL's device and precision; CPU and the package default when unset, 23.12.2026
+             "TABICL_DEVICE", "TABICL_PRECISION"]
 
 COLUMNS = (["utc", "output", "script", "git_sha", "git_dirty", "python",
             "platform", "venv"]

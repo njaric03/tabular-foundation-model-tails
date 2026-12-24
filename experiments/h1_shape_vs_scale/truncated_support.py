@@ -37,7 +37,8 @@ def measure(cell):
     top = float(train.y.max())
     true_mean = test.s / (1 - xi)
     truncated_mean = test.s * metrics.truncated_mean_std(top / test.s, xi)
-    mu = models.mean(cell["model"], train.X, train.y, test.X, seed=seed, n_est=cell["n_est"])
+    mu = models.predictive_mean(cell["model"], train.X, train.y, test.X, seed=seed,
+                                n_est=cell["n_est"])
     return dict(ratio_true=float(np.mean(mu) / np.mean(true_mean)),
                 ratio_truncated=float(np.mean(mu) / np.mean(truncated_mean)),
                 threshold_std=float(np.median(top / test.s)),

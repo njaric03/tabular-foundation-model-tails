@@ -93,6 +93,13 @@ TABPFN_PRECISION = env.text("TABPFN_PRECISION", "auto")
 if TABPFN_PRECISION not in ("auto", "fp32"):
     raise ValueError(f"TABPFN_PRECISION={TABPFN_PRECISION!r}: expected auto or fp32")
 
+# TabICL's device and precision. Unset is the CPU, as every TabICLv2 row before 23.12.2026.
+# On a GPU the package turns on fp16 autocast above 1024 rows; `fp32` keeps it off.
+TABICL_DEVICE = env.text("TABICL_DEVICE", "cpu")
+TABICL_PRECISION = env.text("TABICL_PRECISION", "auto")
+if TABICL_PRECISION not in ("auto", "fp32"):
+    raise ValueError(f"TABICL_PRECISION={TABICL_PRECISION!r}: expected auto or fp32")
+
 
 API_MODELS = {"TabPFN-4"}
 
@@ -143,7 +150,9 @@ def tabicl_regressor(seed: int, n_est: int, name: str = "TabICLv2"):
     """An unfitted TabICLRegressor, seeded; a fine-tuned arm loads its local checkpoint
     and never downloads another in its place."""
     from tabicl import TabICLRegressor
-    kw = dict(n_estimators=n_est, device="cpu", random_state=seed)
+    kw = dict(n_estimators=n_est, device=TABICL_DEVICE, random_state=seed)
+    if TABICL_PRECISION == "fp32":
+        kw["use_amp"] = False
     if name in TABICL_FT:
         from common import paths
         path = paths.ROOT / TABICL_FT_DIR / f"{name}.ckpt"
@@ -361,7 +370,7 @@ def predictive_mean(name: str, Xtr, ytr, Xte, seed: int, n_est: int = 1) -> np.n
     """(n_test,) the model's own mean, where it publishes one.
 
     Unlike `mean`, TabICL and TabPFN are asked for `output_type="mean"` instead of the
-    median. `mean` keeps the median because truncated_support, repair_mean and
+    median. `mean` keeps the median because repair_mean and
     credibility were measured with it.
     """
     name = normalise(name)
