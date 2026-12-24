@@ -4008,3 +4008,63 @@ PC2. C4 as written, at one member, for each of the two models.
 
 C2 and C3 at one member and all four at eight members are reported without a verdict.
 If P0 or P1 fails for a model, PC2 has no basis for it and is reported as not read.
+
+## The large-extreme law and the response curve on TabDPT, outcome, 24.12.2026
+
+The file is complete, 360 cells, none failed, tabdpt 1.2.0 on the CPU of a Linux machine
+at two threads.
+
+```text
+At a shift of 20000, range over the 20 contexts:
+  level     slope/D            formula/q          median D
+  0.5    0.99993-0.99994   0.99986-1.00004     -2.4e-4
+  0.9    0.99989-0.99993   1.00011-1.00035     +5.2e-4
+  0.99   0.99989-0.99993   1.00007-1.00023     +2.0e-3
+  0.999  0.99995-0.99997   1.00001-1.00005     +1.5e-2
+
+Median over seeds, in clean sd:
+            delta of Q(0.99)     delta of Q(0.5)    rest of Q(0.99)
+  shift     xi 0.5   xi 0.8      xi 0.5   xi 0.8    xi 0.5   xi 0.8
+      4      +0.7     +1.3       +0.01    -0.01      3.37     2.84
+     20      +2.0     +2.9       +0.18    +0.18      3.09     4.54
+     50      +6.8    +12.7       +0.13    +0.44      5.92    10.82
+    100      +5.0     +7.3       -0.75    -0.73      0.05     0.62
+    200     +13.3    +14.6       -1.95    -2.02     -0.11    -0.05
+   1000     +87.1    +88.1      -10.54   -10.61     -0.10    -0.06
+  20000   +1823.8  +1825.5     -214.73  -214.81     -0.23    -0.18
+```
+
+D0  FAILS. The largest gap is 0.43 of the mean target, at 0.999; its median over
+    contexts is 6e-5 at 0.5, 2e-3 at 0.9, 9e-3 at 0.99 and 7e-2 at 0.999. As a share of D
+    the gap has a median of 0.1% at 0.99 and 0.2% at 0.999 and reaches 1%. The bound of
+    1e-3 was set from TabICLv2; TabDPT's D is 36 to 130 times larger and the gap grows
+    with it. The other rules are reported all the same, with that said.
+D1  HOLDS, 10 of 10 seeds at each xi, and at all four levels, not only the two judged.
+D2  HOLDS, 10 of 10 seeds at each xi, at all four levels.
+D3  FAILS. C1: Q(0.99) does not fall at any shift; it rises from the first one, with
+    several small turns below a shift of 200. C4: there is no return shift to measure.
+
+What it shows. The law holds on a second model, of another family, within 0.01% at a
+shift of 20000, and from a shift of about 200 every level lies on its line. The shape
+of the passage is not shared: the fall of Q(0.99) seen in TabICLv2 is a property of that
+model, and the prediction that TabDPT has it was wrong. The two differ in D. At 0.99
+TabDPT's is 2.0e-3 against 1.6e-5, at 0.999 1.5e-2 against 4.2e-4, and at 0.5 it is
+negative, so one added value moves TabDPT's upper quantiles up and its median down
+without bound: at a shift of 50, Q(0.99) is 7 to 13 clean sd above its clean value. Read
+after the result: D, from one fit on the targets (0, ..., 0, 1), orders the two models
+by how far the row moves them, and the shift from which the line describes the response
+is about 200 for TabDPT and 5000 for TabICLv2.
+
+## The whole response curve at eight members, outcome, 24.12.2026
+
+The file is complete, 360 cells, none failed. The run was stopped twice by the limits of
+the cloud session and resumed from where it stood.
+
+C5  HOLDS. C1: one fall and one rise at each xi, the minimum at a shift of 1000 at xi
+    0.5 and of 500 at xi 0.8. C2: the peak at a shift of 100 at both xi, |rest| at most
+    0.40 from 5000 on. C3: 0.088. C4: 10 of 10 seeds at xi 0.5 and 8 of 10 at xi 0.8, the
+    measured over the predicted return shift 0.959 at the median, from 0.562 to 1.006.
+
+The curve at eight members is that of one member. Figures
+`figures/large_extreme_curve.png` (TabICLv2, one member) and
+`figures/large_extreme_curve_tabdpt.png`, drawn after the runs.

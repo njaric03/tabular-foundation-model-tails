@@ -115,7 +115,7 @@ def law(d, tags=("q99", "q999")):
     print(far[cols].agg(["min", "median", "max"]).T.round(6).to_string())
 
 
-def figure(d):
+def figure(d, name="large_extreme_curve.png"):
     """The response in clean sd against the sd shift, one panel per xi: the measured
     quantiles, their clean values and the lines of the large-extreme law."""
     import matplotlib
@@ -153,7 +153,7 @@ def figure(d):
                   "isprekidane: zakon velikog ekstrema;\ndebele crte levo: kontekst bez "
                   "dodatog reda; tačkasto: pomeraji 4 i 50", fontsize=9.5)
     fig.tight_layout()
-    out = paths.ROOT / "figures" / "large_extreme_curve.png"
+    out = paths.ROOT / "figures" / name
     fig.savefig(out, dpi=180, bbox_inches="tight", pad_inches=.07)
     print(f"figure -> {out}")
 
@@ -183,6 +183,7 @@ def main():
         print(f"\n{TABDPT}")
         d = tables.ok_rows(pd.read_csv(path))
         law(d)
+        figure(d, "large_extreme_curve_tabdpt.png")
         rules(d, judged=("C1", "C4"), prefix="D3 ")
     else:
         print(f"{TABDPT}: not there yet")
