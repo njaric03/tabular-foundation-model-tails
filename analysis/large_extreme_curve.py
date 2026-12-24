@@ -16,6 +16,7 @@ NAME = "large_extreme_curve_tabicl.csv"
 # The same rules on other configurations, by the sections that follow the first.
 OTHERS = ["large_extreme_curve_tabicl_nest8.csv"]
 TABDPT = "large_extreme_curve_tabdpt.csv"
+TABPFN = ["TabPFN-V3", "TabPFN-v3.5"]
 FLAT = 0.05          # changes of the median curve below this many clean sd are not a turn
 NEED = 8
 TAGS = ["q50", "q90", "q99", "q999"]
@@ -168,6 +169,15 @@ def main():
         rules(d)
         if name == NAME:
             figure(d)
+    for m in TABPFN:
+        for n, judged in ((1, ("C1", "C4")), (8, ())):
+            name = f"large_extreme_curve_{m}_nest{n}.csv"
+            path = paths.result(f"h2_leverage/{name}")
+            if not path.exists():
+                print(f"{name}: not there yet")
+                continue
+            print(f"\n{name}")
+            rules(tables.ok_rows(pd.read_csv(path)), judged=judged, prefix="PC ")
     path = paths.result(f"h2_leverage/{TABDPT}")
     if path.exists():
         print(f"\n{TABDPT}")

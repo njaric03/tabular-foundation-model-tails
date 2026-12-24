@@ -3991,3 +3991,20 @@ The levels 0.5 and 0.9 are reported and not judged in D1 and D2: on the limit co
 the bins near the clean rows may hold nearly all of the mass, and a D that is zero to
 the precision of the bins leaves a ratio undefined. C2 and C3 are reported without a
 verdict.
+
+## The whole response curve on TabPFN, 24.12.2026
+
+Written before any TabPFN row of `large_extreme.py`, the six-shift files of rules P0 to
+P3 included: at the time of writing none of them had been read here. Blind.
+
+`sh run/large_extreme_tabpfn.sh <model> curve`, for TabPFN-V3 and TabPFN-v3.5, on the
+GPU in float32: XI=0.5,0.8, ten seeds, 2000 context rows, the eighteen shifts of the
+TabICLv2 curve, outputs `large_extreme_curve_<model>_nest{1,8}.csv`. Verdicts from
+`python -m analysis.large_extreme_curve`, printed as PC.
+
+PC1. C1 as written for TabICLv2, the range of the minimum included, at one member, for
+     each of the two models.
+PC2. C4 as written, at one member, for each of the two models.
+
+C2 and C3 at one member and all four at eight members are reported without a verdict.
+If P0 or P1 fails for a model, PC2 has no basis for it and is reported as not read.
