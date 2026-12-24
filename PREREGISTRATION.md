@@ -3818,3 +3818,44 @@ xi 0.3, a shift of 4, the levels 0.5 and 0.999 and the arm `clean_scale` are rep
 and not judged. If K1 fails, the compression alone does not explain the fall and this
 line of explanation is dropped; the outcome is written down either way. The two arms do
 not have to add up to `both`: the model is not linear in its context.
+
+## The compression and the row apart, outcome, 24.12.2026
+
+Both files are complete, 450 and 100 cells, no failed cell, tabicl 2.1.1 on the CPU of a
+Linux machine at four threads. The eight-member run was cut off at 60 cells by a restart
+of the machine and resumed from there.
+
+```text
+Median over seeds of r, the relative change against the clean fit, one member:
+
+                      Q(0.99)                          Q(0.999)
+  xi   shift   both  compressed   row  clean_scale   both  compressed   row
+  0.7    4     -0.1%   +26.7%   -5.8%    -6.3%      +24.8%   +53.1%   -4.6%
+  0.7   20    -14.6%   +10.1%   -5.9%    -5.6%      +71.3%  +107.5%   -4.6%
+  0.7   50    -30.3%   -20.1%   -5.9%    -5.6%     +101.6%  +136.9%   -4.6%
+  0.9    4     +1.3%   +29.5%   -7.9%    -6.6%      +36.7%   +55.7%   -6.3%
+  0.9   20    -30.7%   -16.1%   -8.0%    -7.2%      +67.2%  +106.0%   -6.3%
+  0.9   50    -40.4%   -27.7%   -7.9%    -7.4%     +105.9%  +158.8%   -6.3%
+
+Eight members, xi 0.7, Q(0.99): both -15.1% and -30.4% at shifts of 20 and 50,
+compressed +8.0% and -19.5%, row -5.9%, clean_scale -5.0%.
+```
+
+K0  FAILS as written, largest relative gap 9.2 at one member and 22 at eight. The rule
+    repeats the fault of L0: a largest relative gap over single test rows, some of whose
+    predicted quantiles are near zero. Post hoc, the medians of `both` and `lib` agree
+    within 0.2% at 0.5, 0.02% at 0.99 and 0.001% at 0.999 in every cell.
+K1  FAILS. 3 of 10 seeds at xi 0.7 and a shift of 20, 7 of 10 at 50; 4 of 10 and 7 of 10
+    at xi 0.9. At a shift of 20 and xi 0.7 the compression alone raises Q(0.99).
+K2  FAILS by its rule: 7 of 10 at xi 0.7 and a shift of 20, 10 of 10 in the other three
+    cells.
+K3  FAILS: at eight members K1 has 3 and 7 of 10, K2 7 and 10 of 10.
+
+The explanation is dropped as stated: the compressed clean targets without the row do not
+reproduce the fall of Q(0.99). Read after the result and so not confirmed by it. The fall
+needs both: neither arm alone gives it at a shift of 20, and the two do not add up. The
+compression alone accounts for the rise of Q(0.999) and overshoots it. The row on the
+clean scale, that is, standardising the targets without the added value and leaving the
+row in the context at its true value, changes Q(0.99) by -5% to -7% and Q(0.999) by -4%
+to -6% at every shift from 4 to 50 at xi 0.7 and 0.9, so the size of the value does not matter once the
+scale is taken from the clean rows. That arm was not judged by any rule.
