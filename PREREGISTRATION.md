@@ -3776,3 +3776,45 @@ prediction that holds in two of four is reported as two of four.
 
 Reported without a rule: the tables behind each geometric mean, the oracle, the 0.999
 level, GPU against CPU for TabICLv2 at one member if it is run.
+## The compression and the row apart, 24.12.2026
+
+Drafted with Claude and written before any row of the two files below. The outcome above
+left the shifts that data contain, 4 to 50, unexplained: the linear term is small there
+and Q(0.99) falls. A candidate explanation. Adding a value with sd shift k does two
+things to the standardised context: the n clean targets are compressed, z_i / k - z0 / n,
+and one row appears at z0 = sqrt(n (1 - n / ((n + 1) k^2))). A model equivariant to the
+location and scale of the targets would undo the compression exactly and return the clean
+prediction, so whatever the compression alone changes is a failure of that equivariance
+at a scale of 1 / k. The claim to test: the fall of Q(0.99) is the model's response to
+the compressed clean targets, and the row itself, as a data point, adds little.
+
+`common/adapters/tabicl_z.py` runs TabICLv2 on a standardised context given by the
+caller, with the model's own views of the features. `experiments/h2_leverage/compression.py`
+has five arms, listed in its head: `lib`, `both`, `compressed` (the compressed clean
+targets without the row, mapped back by the mean and sd of the context with the row),
+`row` (the clean standardised targets with the row at z0, mapped back by the clean mean
+and sd) and `clean_scale` (the row at its value on the clean scale). r is the median over
+the 900 test rows of the relative change of a predicted quantile against the clean fit.
+Runner `run/compression.sh`, verdicts from `python -m analysis.compression`: one member
+at XI=0.3,0.7,0.9 and shifts 4, 20, 50 (`compression_tabicl_nest1.csv`), eight members
+at XI=0.7 and shifts 20, 50 (`compression_tabicl_nest8.csv`), ten seeds, 2000 context
+rows, the row at the centre of the features, four threads, CPU.
+
+What was seen before these rules: one smoke run at 300 context rows, xi 0.5, a shift of
+3 and one seed, a size no rule uses, since deleted. There the adapter agreed with the
+library to 4e-5, `compressed` moved Q(0.99) in the direction of `both` by about half as
+much, and `row` moved it the other way by a quarter as much. The bounds below were set
+after seeing that.
+
+K0. The adapter is the library: `check` is at most 1e-3 in every cell.
+K1. The compression carries the fall: at xi 0.7 and 0.9 and shifts of 20 and 50, r of
+    Q(0.99) in the arm `compressed` is between 0.5 and 1.5 of that in `both`, in at
+    least 8 of 10 seeds in each of the four cells.
+K2. The row alone does less than half: in the same cells, |r| of Q(0.99) in the arm
+    `row` is at most half of that in `both`, in at least 8 of 10 seeds in each.
+K3. K0, K1 and K2 hold at eight members at xi 0.7 (printed as K0/8, K1/8, K2/8).
+
+xi 0.3, a shift of 4, the levels 0.5 and 0.999 and the arm `clean_scale` are reported
+and not judged. If K1 fails, the compression alone does not explain the fall and this
+line of explanation is dropped; the outcome is written down either way. The two arms do
+not have to add up to `both`: the model is not linear in its context.
