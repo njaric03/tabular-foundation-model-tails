@@ -19,6 +19,9 @@ one extra fit and compares it with the response to the row at each dose:
               fit at REF_DOSE, and corr_* the correlation of that slope with D
     ratio_*   median over the test rows of (ybar + (M - ybar) * D) / q
     q_*       median predicted quantile with the row, clean_* without it
+    delta_*   median over the test rows of (q - q_clean) / sd, the change in clean sd
+    rest_*    median over the test rows of (q - ybar - (M - ybar) * D) / sd, what the
+              response keeps beyond the linear term
 
 The dose is the sd shift, as in `influence.py` with DOSE_MODE=sd; the row sits at the
 centre of the features.
@@ -34,7 +37,7 @@ quiet.silence()
 
 LEVELS = [0.5, 0.9, 0.99, 0.999]
 TAGS = ["q50", "q90", "q99", "q999"]
-STATS = ["clean", "d", "equiv", "gap", "q", "ratio", "slope", "corr"]
+STATS = ["clean", "d", "equiv", "gap", "q", "ratio", "slope", "corr", "delta", "rest"]
 SCALE = 1e6
 REF_DOSE = 5000.0
 N_TEST = 900
@@ -93,6 +96,9 @@ def measure(cell):
         r[f"equiv_{t}"] = float(np.max(np.abs(s["scaled"][:, j] / unit[:, j] - 1)))
         r[f"gap_{t}"] = float(np.max(np.abs(s["scaled"][:, j] - unit[:, j])) * (len(train.y) + 1))
         r[f"q_{t}"] = float(np.median(q[:, j]))
+        r[f"delta_{t}"] = float(np.median(q[:, j] - s["clean"][:, j]) / train.y.std())
+        r[f"rest_{t}"] = float(np.median(q[:, j] - ybar - (y0 - ybar) * unit[:, j])
+                               / train.y.std())
         r[f"ratio_{t}"] = float(np.median((ybar + (y0 - ybar) * unit[:, j]) / q[:, j]))
         if not is_ref:
             slope = (q[:, j] - s["ref"][:, j]) / (y0 - y0_ref)

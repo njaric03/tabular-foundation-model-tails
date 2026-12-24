@@ -3859,3 +3859,51 @@ clean scale, that is, standardising the targets without the added value and leav
 row in the context at its true value, changes Q(0.99) by -5% to -7% and Q(0.999) by -4%
 to -6% at every shift from 4 to 50 at xi 0.7 and 0.9, so the size of the value does not matter once the
 scale is taken from the clean rows. That arm was not judged by any rule.
+
+## The whole response curve, 24.12.2026
+
+Drafted with Claude and written before any row of the file below. The law above holds
+beyond a shift of about 5000 and the compression test failed, so the range between is
+described by what is measured. One exact statement frames it. With u = 1 / sqrt(k^2 -
+n / (n + 1)), where k is the sd shift, the standardised context with the row is
+
+    (c* + u (z, 0)) / sqrt(1 + n u^2 / (n + 1))
+
+with c* the limit context and z the clean standardised targets, and the prediction is
+ybar + (sd / u) (1 / sqrt(n) + sqrt(1 + n u^2 / (n + 1)) F(.)). So in units of the clean
+sd the whole response is the model on a one-parameter family of contexts, the same for
+every location and scale of the clean targets. This is algebra and needs no test.
+
+What was seen before these rules: `large_extreme_tabicl_nest{1,8}.csv` at xi 0.3, 0.7 and
+0.9 and the six shifts 4, 20, 50, 1000, 5000 and 20000, with these readings made after
+their outcome. In clean sd, Q(0.99) changed by about -0.4 to -0.5 at a shift of 20, -0.7
+to -1.0 at 50, -0.8 to -2.1 at 1000 and was back above the clean value at 5000; what
+Q(0.999) keeps beyond the linear term rose to about twice its clean value at 50 and was
+near zero at 5000; the median had moved about half of the way to ybar at 1000 and all of
+it at 5000. The rules below are written with that in view. The new run is at xi 0.5 and
+0.8, which no earlier run of this script used, at eighteen shifts, twelve of them new;
+the seeds, and so the features, are the same ten.
+
+`run/large_extreme_curve.sh`: `large_extreme.py`, TabICLv2, one member, XI=0.5,0.8, ten
+seeds, 2000 context rows, shifts 2, 4, 7, 10, 20, 35, 50, 100, 200, 500, 1000, 2000,
+3000, 4000, 5000, 7000, 10000 and 20000, output `large_extreme_curve_tabicl.csv`. Two
+columns were added to the script for it: `delta`, the median over the test rows of
+(q - q_clean) / sd, and `rest`, that of (q - ybar - (M - ybar) D) / sd. Verdicts from
+`python -m analysis.large_extreme_curve`, on the median over seeds at each shift unless
+said otherwise.
+
+C1. Q(0.99) turns once: at each xi, `delta` at 0.99 falls to one minimum and rises after
+    it, steps smaller than 0.05 sd not counted, and the minimum is at a shift from 200
+    to 2000.
+C2. Q(0.999) has a hump: at each xi, `rest` at 0.999 is largest at a shift from 20 to
+    500 and is at most 1 in absolute value at every shift from 5000 on.
+C3. Everything else ends on the line: at each xi and at the levels 0.5, 0.9 and 0.99,
+    `rest` is at most 0.2 in absolute value at every shift from 5000 on.
+C4. The law gives the shift at which the harm changes sign: per seed, the shift at which
+    the median Q(0.99) returns to its clean value, by linear interpolation of `delta`
+    between neighbouring shifts, is within a factor of 1.3 of the shift at which
+    ybar + (M - ybar) D, with the median D at 0.99, equals the median clean Q(0.99), in at
+    least 8 of 10 seeds at each xi.
+
+A shift of 2 is not reachable in every context; such cells keep their reason. The figure
+of the curve is drawn after the run and is a description, not a test.
