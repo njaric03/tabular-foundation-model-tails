@@ -3665,3 +3665,68 @@ need the GPU. The threshold comes from 13 tables. An error of a factor 100 on a 
 target is far beyond anything in the data, and where it stays under 200 robust sd the rule
 does nothing about it. The rule knows nothing of the model, although the pilot says GBM
 and TabICLv2 want different things under the error.
+
+## A rule that picks the arm from the context target, outcome, 24.12.2026
+
+4500 cells on the 25 test tables, none failed, `python -m analysis.arm_choice test`. The
+machine restarted once during the run; the finished cells were kept and the rest resumed by
+key, so no cell was measured twice. Seven of the eight predictions hold; T5 fails. The rule
+beats always taking the log and doing nothing, and it does not beat always capping.
+
+The rule names the log on 8 of the 25 tables and leaves it on 17. Geometric mean over the
+25 tables of the ratio of mean pinball losses at 0.99, minus one:
+
+```text
+TabICLv2      clip/raw  log/raw  rule/raw  oracle/raw  rule/log  rule/clip
+  clean         0.0%     +1.5%    -0.4%      -1.8%      -1.9%     -0.5%
+  visible      -6.2%     +7.4%    -4.2%      -8.8%     -10.7%     +2.1%
+  random       -6.0%     +1.7%    -5.3%      -8.3%      -6.9%     +0.7%
+
+GBM
+  clean         0.0%     +0.7%    +0.8%      -1.8%      +0.2%     +0.8%
+  visible     -31.4%    -36.9%   -34.5%     -44.2%      +3.8%     -4.6%
+  random      -21.5%    -31.9%   -24.6%     -34.5%     +10.7%     -4.0%
+```
+
+T1  Holds, the rule leaves the log on 17 of 25 tables.
+T2  Holds, on those tables and the clean context the rule is from 29.7% below the log to
+    0.1% above it, and below it on 16 of 17.
+T3  Holds, -1.9% on the clean context and -10.7% under the visible error.
+T4  Holds, -0.4%, -4.2% and -5.3%.
+T5  FAILS: against always capping the rule is -0.5% on the clean context but +2.1% under
+    the visible error and +0.7% under the random one.
+T6  Holds, the rule's worst table against raw on the clean context is +1.7%, the log's
+    +42.2%; the rule is above +5% on no table.
+G1  Holds, +0.2%.
+G2  Holds, +3.8% under the visible error and +10.7% under the random one.
+
+How T3 holds. Most of it is one table, as the reading rule of the predictions foresaw. On
+SAT11-HAND-runtime-regression (W = 0.03, a runtime that piles up at its limit) the log
+raises TabICLv2's loss by 42% on the clean context and by 857% and 378% under the error.
+Without that table the rule is 0.5%, 2.4% and 1.0% below the log. So for TabICLv2 the
+rule is an insurance against the log's failure on a target it does not suit, at no
+measured cost on the clean context, and a small gain otherwise.
+
+Why T5 fails. On the 17 light tables the rule caps or does nothing, as always capping
+does. The difference is the 8 tables where it names the log, and there the log is 1.5%
+below the cap on the clean context but 6.8% above it under the visible error: on
+house_sales the log is 47% above raw where the cap is 8% below, on MiamiHousing2016 22%
+above against 4%. On the insurance tables the log beat the cap under the same error; on
+these heavy general tables it does not. The rule took its preference for the log from the
+insurance tables, and it did not carry over.
+
+GBM. A row times 100 costs GBM far more than TabICLv2, and any treatment takes most of it
+back. The log takes back most, also on light targets, so the rule loses to always taking
+the log as predicted and beats always capping by 4%.
+
+Reported without a rule. The oracle is 1.8% below raw on the clean context for both
+models, so on a clean context no choice among the three has much to gain. Under the error
+the rule gets about half of the oracle's gain for TabICLv2 (-4.2% of -8.8%). At 0.999,
+TabICLv2: the log is +6.6%, +18.7% and +6.2% above raw, the rule -2.2%, -13.9% and -14.8%
+below it and within 2% of always capping.
+
+What it does not show. One member, TabICLv2 and GBM only; TabPFN-V3 and TabPFN-3.5 are not
+measured. Seventeen of the 25 tables are light-tailed general regression tables, so the
+test says more about when not to take the log than about claims. No unseen table of claim
+amounts was available, and the insurance tables, where the log beats the cap, were used
+to make the rule. The threshold and the cap come from 13 tables and were not varied.
