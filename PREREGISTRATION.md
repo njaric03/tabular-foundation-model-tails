@@ -3557,3 +3557,111 @@ sd where the measured rise is 3.6 to 4.6, and Q(0.99) by 0.03 where the measured
 is a fall of 0.7 to 1.0. So the expansion describes the regime beyond a shift of about
 5000 and only the direction of what happens below it. At a shift of 1000 the formula is
 still off by 27% at 0.99.
+
+## A rule that picks the arm from the context target, 24.12.2026
+
+Drafted with Claude. Written after the pilot below and before any fit on the test tables.
+Chapter 6 compares three treatments of the context target, each applied always: none
+(raw), the cap clip_200 and the log. The question here is whether a rule that reads the
+context target alone, with no fit and no further training, can pick among the three and do
+better than always taking one. The comparison that matters is against always taking the
+log, which at 0.99 beat the cap on most insurance tables.
+
+What exists. Choosing a transform of the response from data is old (Box and Cox 1964;
+automatic choices among power transforms, for example Feng and others 2016 and the R
+package `trafo`). `tabpfn` offers a list of target transforms that its ensemble members
+cycle through, fixed by configuration and not chosen from the data. A search on 24.12.2026
+found no published rule that picks among leaving, capping and taking the log of the context
+target of a tabular foundation model for its upper quantiles. This says what was found, not
+that none exists.
+
+The rule, `transforms.choose`. With the upper tail weight
+W = (Q(0.99) - median) / robust sd of the context target, robust sd = IQR / 1.349:
+
+```text
+1. every target positive and W >= 3.5        log
+2. otherwise, a value above median + 200 robust sd    clip_200
+3. otherwise                                 raw
+```
+
+W reads the 20th largest of 2000 values, so one extreme row barely moves it. A normal has
+W = 2.33 and an exponential 4.78.
+
+How it was made, and on what. The form (the log for a heavy positive target, the cap as the
+safe fallback) was fixed first, the statistic and the threshold after reading:
+
+- the stored rows of `unit_error_confirm.py` on the five insurance tables, every model and
+  ensemble size. There the log is at or below raw at 0.99 in nearly every table and
+  context, and W is 7 to 64, so the rule names the log in all of them;
+- a pilot, `run/arm_choice.sh pilot`, on eight tables that had no repair measured before,
+  five repeats, TabICLv2 and GBM at one member (`arm_choice_pilot_*.csv`). For TabICLv2 the
+  log raises the mean loss at 0.99 on visualizing_soil by 60% on the clean context and by
+  165% and 692% under the error (W = 1.5); on bank8FM (2.9) and avocado_sales (2.8) the log
+  and raw are within 2% on the clean context; on the five tables with W from 4.2 to 16
+  the log is from 20% below raw to 3% above it. The threshold 3.5 sits in the gap between
+  3.0 and 3.9 that these 13 tables leave.
+
+On the pilot tables the rule is therefore fitted, and its numbers there are no evidence:
+against always taking the log TabICLv2's geometric mean is -5.5% on the clean context,
+-12.6% under the visible error and -21.9% under the random one, all of it from
+visualizing_soil. For GBM the rule is +12.4% above the log under the visible error.
+
+The test tables and what was seen of them. Repairs were measured before on 13 tables (the
+five insurance tables, MEPS_2016_TOTEXP, BlogFeedback, Allstate_Claims_Severity,
+Buzzinsocialmedia_Twitter, diamonds, delays_zurich_transport, Brazilian_houses and
+OnlineNewsPopularity); none of them is used. Of the 102 names of the ScoringBench survey
+48 have at least 3000 rows, a tied share of at most 0.2 and at most 150 features there and
+are not among the 13. Of those, 33 load on this machine with at least 3000 positive
+targets, at most 10% of the rows dropped as non-positive and a target vector no earlier
+name in sorted order has. They were ordered by the SHA-1 of their name; the first eight are
+the pilot and the other 25 the test tables, listed in `analysis/arm_choice.py`. The split
+was made before the pilot ran. No arm other than raw was ever fitted on the 25. What was
+seen of them: the marginal statistics of their targets in the survey and in
+`prevalence_data.csv`, and for houses, superconduct and particulate-matter-ukair-2017 raw
+predictions in chapters 4 and 5. They are general regression tables, not claim amounts, so
+they test whether the rule knows when not to take the log more than whether the log helps
+claims.
+
+The run. `run/arm_choice.sh test 1..5`: `unit_error_confirm.py` unchanged, arms raw,
+clip_200 and log, ten repeats per table from its own draw seed, the clean context, one
+visible row times 100 and one random row times 100, 2000 context and 1000 test rows,
+TabICLv2 and GBM with one member, CPU. The rule's choices on the test contexts
+(`arm_choice_test_rule.csv`) are written from the draws without a model and committed with
+this section. Verdicts from `python -m analysis.arm_choice test`. A policy's loss on a
+table and context is its mean pinball at 0.99 over the repeats; two policies are compared
+by the ratio of those means per table and by its geometric mean over the tables. A table
+that fails to load or to match its fingerprint is left out and named.
+
+Predictions, TabICLv2.
+
+T1. The rule leaves the log in most clean contexts of at least 5 of the 25 tables.
+T2. On those tables, clean context, the rule's loss is nowhere more than 5% above the
+    log's and on at least one table more than 10% below it.
+T3. Against always taking the log the geometric mean over the 25 tables is below 1 on the
+    clean context and under the visible error.
+T4. Against raw the geometric mean is below 1 in all three contexts.
+T5. Against always capping the geometric mean is below 1 in all three contexts.
+T6. On the clean context the rule's worst table against raw is better than the log's worst,
+    and the rule is more than 5% above raw on at most 2 tables.
+
+Predictions, GBM.
+
+G1. On the clean context the rule is within 2% of always taking the log in the geometric
+    mean.
+G2. Under the visible error the rule is above always taking the log in the geometric mean:
+    a row times 100 costs GBM so much that the log pays on a light target too, where the
+    rule caps or does nothing.
+
+How it is read. If T3 fails, the rule does not beat always taking the log and that is the
+result. If T3 holds only through one or two tables where the log fails badly, as on the
+pilot, the rule is an insurance against that failure and not a general gain, and it is
+reported so. T2 and T6 say whether the insurance costs anything.
+
+Reported without a rule: the oracle that takes the best arm in every repeat, as a bound;
+the 0.999 level; the counts of each choice; the random error outside T4 and T5.
+
+Limits known before the run. One member only, and neither TabPFN-V3 nor TabPFN-3.5: they
+need the GPU. The threshold comes from 13 tables. An error of a factor 100 on a light
+target is far beyond anything in the data, and where it stays under 200 robust sd the rule
+does nothing about it. The rule knows nothing of the model, although the pilot says GBM
+and TabICLv2 want different things under the error.

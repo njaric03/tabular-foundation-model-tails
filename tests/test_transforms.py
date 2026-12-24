@@ -185,3 +185,21 @@ def test_conditional_scale_never_predicts_a_row_from_itself():
 def test_cclip_is_not_a_plain_transform():
     with pytest.raises(ValueError, match="cclip"):
         transforms.transform("cclip", 200.0, _pareto(200, 0.7, 25))
+
+
+def test_choose_takes_the_log_of_a_heavy_positive_target_only():
+    rng = np.random.default_rng(0)
+    heavy = _pareto(2000, 0.5, 1)
+    light = 10 + rng.normal(size=2000)
+    assert transforms.choose(heavy) == "log"
+    assert transforms.choose(light) == "raw"
+    assert transforms.choose(np.append(heavy[:-1], -1.0)) != "log"
+
+
+def test_choose_caps_a_light_target_with_a_gross_error_and_ignores_it_in_the_weight():
+    y = 10 + np.random.default_rng(0).normal(size=2000)
+    bad = y.copy()
+    bad[7] *= 100
+    assert transforms.choose(bad) == "clip"
+    assert abs(transforms.upper_tail_weight(bad) - transforms.upper_tail_weight(y)) < 0.05
+

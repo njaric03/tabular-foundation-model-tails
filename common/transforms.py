@@ -5,7 +5,8 @@
 model's quantiles, and how many context values the arm changed. The arms are the
 repairs of part three: a hard cap, logarithms, an outlier test, a derived cap, and
 rank maps with and without a Pareto tail. The conditional cap `cclip` needs the features
-and a model as well, so it has its own entry point.
+and a model as well, so it has its own entry point. `choose` picks among raw, the cap and
+the log from the context target alone.
 """
 from __future__ import annotations
 
@@ -38,11 +39,42 @@ RANK_XI_CAP = 0.95
 CCLIP_LEVELS = (0.5, 0.9)
 CCLIP_FLOOR = 0.01
 
+# The rule of `choose`, fixed on 24.12.2026 before its test tables were measured: the
+# upper tail weight from which a positive target is fitted on its log, and the cap in
+# robust sd it falls back on. A normal has a weight of 2.33 and an exponential of 4.78;
+# the development tables left a gap between 3.0 and 3.9. Not knobs.
+CHOOSE_WEIGHT = 3.5
+CHOOSE_C = 200.0
+
 
 def robust_sd(y) -> float:
     """IQR / 1.349: consistent for the sd of a normal, insensitive to outliers."""
     q75, q25 = np.percentile(y, [75, 25])
     return float(max((q75 - q25) / 1.349, 1e-12))
+
+
+def upper_tail_weight(y) -> float:
+    """(Q(0.99) - median) / robust sd: how far the upper tail reaches in units of the
+    spread of the middle. It reads the 20th largest of 2000 values, so one extreme row
+    barely moves it."""
+    q50, q99 = np.quantile(y, [0.5, 0.99])
+    return float((q99 - q50) / robust_sd(y))
+
+
+def choose(y) -> str:
+    """The arm for a context, from its target alone: "log", "clip" or "raw".
+
+    A positive target with a heavy upper tail is fitted on its log. Any other target is
+    capped at CHOOSE_C robust sd above the median when a value lies beyond that, and is
+    left alone otherwise. The cap is the safe arm, it changes nothing on most contexts;
+    the log changes every prediction, so it is kept for targets it suits.
+    """
+    y = np.asarray(y, dtype=float)
+    if (y > 0).all() and upper_tail_weight(y) >= CHOOSE_WEIGHT:
+        return "log"
+    if (y > np.median(y) + CHOOSE_C * robust_sd(y)).any():
+        return "clip"
+    return "raw"
 
 
 def sd_cap(y, tau=TAU, iters=80):
