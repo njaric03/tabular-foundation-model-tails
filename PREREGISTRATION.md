@@ -3406,3 +3406,63 @@ XGBoost, CatBoost and LightGBM. Two stored cells at four members, repeated on th
 agree within 2e-6 for TabDPT and only within 4e-3 for EXAONE, about the size of its
 difference between one and four members. EXAONE's rows at one and at four are therefore not
 to be compared row by row.
+
+## The large-extreme law on TabICLv2, 24.12.2026
+
+Drafted with Claude and written before any row of the two files below. A model that
+standardises the context targets by their mean and sd and maps its output back, q = m + s
+F(z), sees an added value M only through the standardised context, and that context has
+a limit as M grows: the n clean rows at -1/sqrt(n), the added row at sqrt(n). If F is
+twice differentiable there, a first-order expansion gives
+
+    q(x) = ybar + (M - ybar) D(x) + sum_i a_i(x) (y_i - ybar) + O(1/M)
+
+where D(x) is the model's own prediction on the same features with the targets
+(0, ..., 0, 1), and neither D nor the weights a_i depend on the clean targets. So the
+response to the row is in the end linear in M with a slope that one extra fit measures.
+The derivation is in the thesis notes; this section tests it on TabICLv2.
+
+What was seen before these rules. A throwaway probe of the same day, outside the
+repository: TabICLv2 at one member, tabicl 2.1.1 on the CPU, four contexts of 2000 rows
+(xi 0.7 at seeds 7000 and 8000, xi 0.3 and 0.9 at seed 7000, drawn as one sample of 2200
+and split, so not the contexts below), 200 test rows. There the slope between the shifts
+5000 and 20000 over D had a median of 0.991 to 1.002 by level, with a correlation above
+0.9999 over the test rows, and ybar + (M - ybar) D over the measured quantile was 0.99 to
+1.01 at a shift of 20000. The thresholds below are set with those numbers in view, so
+L0 to L2 at one member are a replication on new contexts and not a blind prediction.
+Eight members were not run before. The fall of Q(0.99) at a shift of 50 is known from
+`clip_context_dose_*` and from `influence_sd*.csv`. A smoke run of the script
+below at 300 context rows and one seed, a size no rule uses, came before the runs and
+was deleted.
+
+`experiments/h2_leverage/large_extreme.py`, runner `run/large_extreme.sh`, verdicts from
+`python -m analysis.large_extreme`. MODELS=TabICLv2, XI=0.3,0.7,0.9, ten seeds, 2000
+context rows, 900 test rows, the row at the centre of the features, sd shifts
+4, 20, 50, 1000, 5000 and 20000, levels 0.5, 0.9, 0.99 and 0.999, four threads, CPU, at
+one member (`large_extreme_tabicl_nest1.csv`) and at eight
+(`large_extreme_tabicl_nest8.csv`). Per cell and level: `equiv`, the largest relative gap
+over the test rows between the prediction on (0, ..., 0, 1e6) / 1e6 and D; `slope`, the
+median over the test rows of (q - q_ref) / (M - M_ref) / D against the fit at a shift of
+5000, with `corr` the correlation of that slope with D; `ratio`, the median over the
+test rows of (ybar + (M - ybar) D) / q.
+
+L0. The measurement of D is sound: `equiv` is at most 1e-3 at every level in every cell.
+    If this fails the model is not equivariant to the scale of the target and the other
+    rules are not read.
+L1. The slope is D: at a shift of 20000, `slope` lies in [0.9, 1.1] and `corr` is at
+    least 0.99 at each of the four levels, in at least 9 of 10 seeds at each xi.
+L2. The level is ybar + (M - ybar) D: at a shift of 20000, `ratio` lies in [0.9, 1.1]
+    at each of the four levels, in at least 9 of 10 seeds at each xi.
+L3. The response is not monotone: at xi 0.7 and 0.9 and one member, the median
+    predicted Q(0.99) is below the clean one at a shift of 50 and above it at 20000, each
+    in at least 8 of 10 seeds at each xi. xi 0.3 is reported and not judged.
+L4. L0, L1 and L2 hold at eight members as well (printed as L0/8, L1/8, L2/8), because
+    the members of TabICLv2 share one standardised target, so their average is again of
+    the form m + s F(z).
+
+A failure of L1 or L2 means the smoothness assumption does not hold for this model at
+the limit context, or that the remainder is not yet small at a shift of 20000; the
+shifts 1000 and 5000 are reported to tell the two apart. Nothing here says anything
+about TabPFN, whose members with a power transform of the target are not of this form
+without further argument. Shifts of 1000 and more do not occur in data (worst of 99
+tables: 14.5); they are there to test the expansion, not as a claim about practice.
