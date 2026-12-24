@@ -15,6 +15,8 @@ from common import paths, tables
 NAME = "large_extreme_curve_tabicl.csv"
 FLAT = 0.05          # changes of the median curve below this many clean sd are not a turn
 NEED = 8
+TAGS = ["q50", "q90", "q99", "q999"]
+LABELS = ["0,5", "0,9", "0,99", "0,999"]
 
 
 def curve(d, col):
@@ -86,12 +88,57 @@ def rules(d):
           f"from {ratio.min():.3f} to {ratio.max():.3f}; predicted median {pred.median():.0f}")
 
 
+def figure(d):
+    """The response in clean sd against the sd shift, one panel per xi: the measured
+    quantiles, their clean values and the lines of the large-extreme law."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    plt.rcParams.update({"font.family": "serif", "font.serif": ["STIXGeneral"],
+                         "mathtext.fontset": "stix", "savefig.facecolor": "white"})
+    colours = dict(zip(TAGS, ["#4d4d4d", "#2c7fb8", "#d95f0e", "#7a0177"]))
+    fig, axes = plt.subplots(1, d.xi.nunique(), figsize=(9.6, 4.3), sharey=True)
+    for ax, (xi, g) in zip(np.atleast_1d(axes), d.groupby("xi")):
+        for t, label in zip(TAGS, LABELS):
+            v = g.assign(q=(g[f"q_{t}"] - g.ybar) / g.sd,
+                         line=(g.y0 - g.ybar) * g[f"d_{t}"] / g.sd,
+                         clean=(g[f"clean_{t}"] - g.ybar) / g.sd)
+            m = v.groupby("dose")[["q", "line", "clean"]].median()
+            lo, hi = (v.groupby("dose").q.quantile(p) for p in (0.25, 0.75))
+            ax.fill_between(m.index, lo, hi, color=colours[t], alpha=.15, lw=0)
+            ax.plot(m.index, m.q, color=colours[t], marker="o", ms=3.2, lw=1.4, label=label)
+            ax.plot(m.index, m.line, color=colours[t], ls="--", lw=.9)
+            ax.plot([1, m.index.min()], [m.clean.iloc[0]] * 2, color=colours[t], lw=2.4,
+                    solid_capstyle="butt")
+        ax.set_xscale("log")
+        ax.set_yscale("symlog", linthresh=1.0)
+        ax.set_xlim(1, 3e4)
+        ax.axhline(0, color="black", lw=.5)
+        for k in (4, 50):
+            ax.axvline(k, color="grey", lw=.6, ls=":")
+        ax.set_title(f"ξ = {str(xi).replace('.', ',')}", fontsize=11)
+        ax.grid(alpha=.25, lw=.4)
+    axes[0].set_ylabel("predviđeni kvantil manje sredina konteksta,\n"
+                       "u standardnim devijacijama ispravnog konteksta", fontsize=10)
+    axes[0].legend(title="nivo kvantila", fontsize=9, title_fontsize=9, loc="upper left")
+    fig.supxlabel("pomeraj standardne devijacije koji izaziva dodati red\n"
+                  "pune linije: izmereno (medijana i kvartili preko 10 ponavljanja); "
+                  "isprekidane: zakon velikog ekstrema;\ndebele crte levo: kontekst bez "
+                  "dodatog reda; tačkasto: pomeraji 4 i 50", fontsize=9.5)
+    fig.tight_layout()
+    out = paths.ROOT / "figures" / "large_extreme_curve.png"
+    fig.savefig(out, dpi=180, bbox_inches="tight", pad_inches=.07)
+    print(f"figure -> {out}")
+
+
 def main():
     path = paths.result(f"h2_leverage/{NAME}")
     if not path.exists():
         print(f"{NAME}: not there yet")
         return
-    rules(tables.ok_rows(pd.read_csv(path)))
+    d = tables.ok_rows(pd.read_csv(path))
+    rules(d)
+    figure(d)
 
 
 if __name__ == "__main__":

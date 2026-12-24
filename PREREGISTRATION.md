@@ -3907,3 +3907,47 @@ C4. The law gives the shift at which the harm changes sign: per seed, the shift 
 
 A shift of 2 is not reachable in every context; such cells keep their reason. The figure
 of the curve is drawn after the run and is a description, not a test.
+
+## The whole response curve, outcome, 24.12.2026
+
+The file is complete, 360 cells, none failed, tabicl 2.1.1 on the CPU of a Linux machine
+at four threads.
+
+```text
+Median over seeds, in clean sd:
+
+            delta of Q(0.99)    rest of Q(0.999)
+  shift     xi 0.5   xi 0.8     xi 0.5   xi 0.8
+      2     +0.20    +0.21       6.92     5.53
+      4     -0.10    +0.01       6.00     5.54
+     20     -0.28    -0.33       7.78     6.66
+     50     -0.62    -0.77       9.66     7.49
+    100     -0.82    -1.01      10.35     8.92
+    200     -1.36    -1.40       9.91     7.97
+    500     -2.06    -1.69       3.81     4.77
+   1000     -2.20    -1.39       0.93     2.17
+   2000     -1.75    -0.77      -0.40     0.16
+   5000     +0.06    +1.04      -0.37    -0.29
+  20000    +10.61   +11.16      -0.16    -0.13
+```
+
+C1  HOLDS. One fall and one rise at each xi, the minimum at a shift of 1000 at xi 0.5
+    and of 500 at xi 0.8.
+C2  HOLDS. `rest` at 0.999 peaks at a shift of 100 at both xi and is at most 0.37 in
+    absolute value from 5000 on.
+C3  HOLDS. The largest |rest| at 0.5, 0.9 and 0.99 from a shift of 5000 on is 0.088.
+C4  HOLDS, 10 of 10 seeds at xi 0.5 and 9 of 10 at xi 0.8. The measured return shift
+    over the predicted one has a median of 0.965 and runs from 0.563 to 1.053; the
+    predicted shift has a median of 4590.
+
+What it shows. Between the clean context and the line of the law there is one passage,
+and it has the same order at both tail indices: Q(0.99) loses up to about 2 clean sd and
+turns near a shift of 500 to 1000, the part of Q(0.999) beyond the linear term grows by
+about a half up to a shift of 100 and is gone by 2000, and from 5000 on every level lies
+on ybar + (M - ybar) D within 0.4 sd. The shift at which the harm to Q(0.99) changes
+sign is given by the law from one extra fit, within 5% at the median. What it does not
+show. The shape of the passage is measured, not derived: nothing here predicts the depth
+of the fall or the place of the minimum. Shifts above 50 do not occur in the tables
+surveyed, so the turn and the return are properties of the model and not of practice.
+One model, one member, one generator. Figure `figures/large_extreme_curve.png`, drawn
+after the run.
