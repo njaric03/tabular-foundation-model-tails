@@ -3347,3 +3347,62 @@ Tuning on the loss at 0.99 alone lowers both shares in every library. Decision o
 22.12.2026, made after seeing this: the fixed trees are the control for the shape and scale
 shares, and the tuned ones are reported only for the loss at 0.99. The tuning rule was not
 changed and nothing was measured again.
+
+## Four tree controls on the real tables, and the mean at one member, 24.12.2026
+
+Written on 24.12.2026, after the runs and after their results were read. No prediction was
+written before them: every number is post hoc and descriptive. The runs extend the section
+of 22.12.2026 to the real tables, on the sets, subsamples and seeds of the stored GBM rows.
+In `unit_error_real` the sd shifts equal GBM's in all 1540 rows of every model.
+
+A tuned model has one search per table, on 2000 rows with a positive target drawn at seed
+6000, otherwise as on the generator (`results/trees/hiperparametri_stvarni.csv`). Those rows
+can recur in the test sets, most often in small tables; they act only through the choice
+among 30 combinations. The decision of 22.12.2026 stands: the fixed trees are the control
+for the shape and scale shares, the tuned ones are reported for the loss at 0.99. Runners
+`run/xgb_real.sh` (also for GBM-tuned), `run/catboost_real.sh` and `run/lightgbm_real.sh`.
+
+```text
+x100      `unit_error_confirm`, raw arm: the rise of the pinball at 0.99 when one visible
+          row is multiplied by 100. Lowest and highest of five tables, each a median over
+          20 repeats.
+added     `coverage`: the same rise for an added row at 100 times the maximum. Median over
+          30 cells (10 tables, 3 seeds) and the number of cells above +50%. Two of the
+          tables share a target, so the cells are not independent units.
+coverage  of Q(0.99) on the clean context, median over the 10 tables.
+
+                 x100                added               coverage
+  GBM           0.0% to  +3.2%      +32%  (14 of 30)      0.983
+  XGB          +2.8% to +32.0%     +283%  (24 of 30)      0.977
+  CB          +37.0% to +62.5%    +1098%  (30 of 30)      0.899
+  LGBM         +2.3% to +11.5%     +144%  (25 of 30)      0.975
+  GBM-tuned    +0.5% to +12.4%     +419%  (23 of 30)      0.982
+  XGB-tuned    +0.8% to +34.2%     +321%  (20 of 30)      0.986
+  CB-tuned      0.0% to  +6.9%       +1%   (6 of 30)      0.987
+  LGBM-tuned   +0.6% to  +3.7%      +62%  (18 of 30)      0.982
+```
+
+What they show. Among the fixed trees GBM pays least for the row in both designs, but it is
+not immune: an added row costs it over 50% in 14 of 30 cells. Tuning lowers the clean loss
+of `unit_error_confirm` on all five tables for every library and does not make a model
+robust by itself: GBM-tuned pays more than GBM for the added row, CB-tuned far less than CB.
+On BlogFeedback in `unit_error_real` the x100 row costs GBM +34.9%, GBM-tuned +439.2% and
+XGB-tuned +451.2%.
+
+Stored rows that must not be set beside the new ones. They are left as measured.
+
+- `influence_real.csv`, freMTPL2sev, and freMTPL2sev in `prevalence_models.csv`: measured on
+  the older table with one row per claim. GBM was measured again in
+  `influence_real_gbm_fremtpl2sev.csv` (median change of Q(0.99) +3.4%, before +3.3%).
+- MEPS_2016_TOTEXP in `unit_error_real.csv`: older than the correction of 1.10.2026. GBM was
+  measured again in `unit_error_real_gbm_meps.csv`.
+- `influence_real.csv`, GBM at seed 7000 on Buzzinsocialmedia_Twitter and
+  Allstate_Claims_Severity: a repeat on the same subsamples gave other values. The cause is
+  not known.
+
+The mean at one member. `mean_correction.py` was run for TabDPT and EXAONE with one member
+(`mean_correction_tabdpt_nest1.csv`, `mean_correction_exaone_nest1.csv`) and for the fixed
+XGBoost, CatBoost and LightGBM. Two stored cells at four members, repeated on this machine,
+agree within 2e-6 for TabDPT and only within 4e-3 for EXAONE, about the size of its
+difference between one and four members. EXAONE's rows at one and at four are therefore not
+to be compared row by row.
