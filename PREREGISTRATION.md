@@ -3466,3 +3466,37 @@ shifts 1000 and 5000 are reported to tell the two apart. Nothing here says anyth
 about TabPFN, whose members with a power transform of the target are not of this form
 without further argument. Shifts of 1000 and more do not occur in data (worst of 99
 tables: 14.5); they are there to test the expansion, not as a claim about practice.
+
+## The large-extreme law on TabPFN, 24.12.2026
+
+Drafted with Claude and written before any TabPFN row of `large_extreme.py`, and before
+the verdicts of the TabICLv2 section above were computed. No probe was run on TabPFN:
+the cloud machine has no licence for its weights. These are blind predictions.
+
+At one member TabPFN-V3 and TabPFN-v3.5 standardise the target by its mean and sd, apply
+no further transform (REGRESSION_Y_PREPROCESS_TRANSFORMS starts with None) and read
+quantiles off a distribution over fixed bins of the standardised target, mapped back by
+the same mean and sd. That is the form q = m + s F(z), with F smooth inside a bin and
+only piecewise smooth across bin borders. The prediction is that the expansion holds all
+the same. At eight members four carry a power transform of the target whose parameter
+is estimated from the context, and at the limit context all clean targets are equal, so
+the estimate may not be continuous there: no prediction is made, the rows are reported.
+
+`run/large_extreme_tabpfn.sh`, one model per call, on the GPU in float32
+(TABPFN_DEVICE=cuda, TABPFN_PRECISION=fp32), the design of the TabICLv2 section:
+XI=0.3,0.7,0.9, ten seeds, 2000 context rows, sd shifts 4, 20, 50, 1000, 5000, 20000,
+outputs `large_extreme_<model>_nest1.csv` and `large_extreme_<model>_nest8.csv`.
+
+P0. `equiv` is at most 1e-2 at every level in every cell at one member. The bound is
+    looser than L0 because the numerics of the bin readout in float32 are not known
+    here. If it fails the other rules are not read for that model.
+P1. As L1, at one member, for each of the two models.
+P2. As L2, at one member, for each of the two models.
+P3. As L3, at one member, for each of the two models: at xi 0.7 and 0.9 the median
+    predicted Q(0.99) is below the clean one at a shift of 50 and above it at 20000, in
+    at least 8 of 10 seeds at each xi. The fall is known for TabPFN-V3 from the dose
+    files (-22.8% at a shift of 20); the rise at 20000 is not.
+
+Eight members (printed as P0/8 to P2/8 with no verdict) are exploratory. A row where the
+bin readout returns NaN keeps its reason or its NaN and counts as a seed that does not
+pass.
