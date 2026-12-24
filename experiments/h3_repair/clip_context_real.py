@@ -46,6 +46,7 @@ from common import (
     quiet,
     tables,
     transforms,
+    tuned,
 )
 
 quiet.silence()
@@ -95,6 +96,7 @@ def main():
     if done:
         print(f"resuming, {len(done)} cells already measured", flush=True)
     for name in DATASETS:
+        tuned.use(dataset=name)
         X, y = datasets.load(name)
         if models.CATEGORICAL:
             # The columns prepare() coded from categories, handed to the model as such.

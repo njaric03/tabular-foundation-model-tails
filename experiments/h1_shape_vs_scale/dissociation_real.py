@@ -21,7 +21,7 @@ selection noise; `dissociation_real_slope.py` replaces this measure.
 import numpy as np
 import pandas as pd
 
-from common import datasets, env, gradients, metrics, models, paths, quiet, runner, tables
+from common import datasets, env, gradients, metrics, models, paths, quiet, runner, tables, tuned
 
 quiet.silence()
 
@@ -69,6 +69,7 @@ def shares(j, edges, Xte, yte, s_te, q):
 
 
 def measure(cell):
+    tuned.use(dataset=cell["dataset"])
     X, y = datasets.load_cached(cell["dataset"])
     if len(y) < N_FIT + N_TEST:
         raise RuntimeError(f"too few rows ({len(y)})")

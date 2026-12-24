@@ -15,7 +15,7 @@ in every bin. If the bins do not separate, the mechanism does not hold on real d
 import numpy as np
 import pandas as pd
 
-from common import datasets, env, leverage, metrics, models, paths, quiet, runner, tables
+from common import datasets, env, leverage, metrics, models, paths, quiet, runner, tables, tuned
 
 quiet.silence()
 
@@ -66,6 +66,7 @@ def cells():
 
 
 def measure(cell):
+    tuned.use(dataset=cell["dataset"])
     X, y = datasets.load_cached(cell["dataset"], positive_only=True)
     idx = cell["_idx"]
     Xf, yf, Xte = X[idx[:N_FIT]], y[idx[:N_FIT]], X[idx[N_FIT:]]

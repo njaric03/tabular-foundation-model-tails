@@ -19,7 +19,7 @@ coverage is known.
 import numpy as np
 import pandas as pd
 
-from common import datasets, env, generator, metrics, models, paths, quiet, runner, tables
+from common import datasets, env, generator, metrics, models, paths, quiet, runner, tables, tuned
 
 quiet.silence()
 
@@ -48,10 +48,12 @@ KEY = ["dataset", "model", "seed", "dose", "n_est"]
 def split(name, seed):
     """Fit and test rows of a dataset, or of the generator for `sint xi=...`."""
     if name.startswith("sint"):
+        tuned.use(xi=XI_SYNTHETIC, n_train=N_FIT)
         rng = np.random.default_rng(seed)
         fit = generator.gpd(N_FIT, rng, xi=XI_SYNTHETIC, clip=True)
         test = generator.gpd(N_TEST, rng, xi=XI_SYNTHETIC, clip=True)
         return fit.X, fit.y, test.X, test.y
+    tuned.use(dataset=name)
     X, y = datasets.load_cached(name, positive_only=True)
     if len(y) < N_FIT + N_TEST:
         raise RuntimeError(f"too few rows ({len(y)})")

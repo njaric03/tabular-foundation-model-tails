@@ -61,6 +61,7 @@ from common import (
     quiet,
     tables,
     transforms,
+    tuned,
 )
 
 quiet.silence()
@@ -111,6 +112,7 @@ def main():
     if done:
         print(f"resuming, {len(done)} cells already measured", flush=True)
     for name in DATASETS:
+        tuned.use(dataset=name)
         X, y = datasets.load(name)
         ok = np.isfinite(y) & (y > 0)
         X, y = X[ok], y[ok]

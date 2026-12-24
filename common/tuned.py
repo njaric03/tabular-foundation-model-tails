@@ -2,6 +2,7 @@
 """Tree controls with tuned hyperparameters: GBM, XGB, CB and LGBM under one protocol.
 
     tuned.use(xi=0.7, n_train=2000)                      # which setting's parameters
+    tuned.use(dataset="diamonds")                        # or of a real table
     Q = models.quantiles("GBM-tuned", Xtr, ytr, Xte, seed=7000, levels=[0.5, 0.9, 0.99])
 
 Each model is tuned once per setting of the synthetic generator, a pair (xi, context
@@ -15,8 +16,14 @@ cross-validation. XGB and CB stop early on the validation fold, and the frozen n
 trees is the mean over the folds. The segment experiments use the parameters of their
 (xi, context size), tuned without the segment feature.
 
-`experiments/trees/tune_trees.py` runs the search and writes PARAMS; without a row for the
-current setting a tuned model raises. The fixed configurations stay in `models.quantiles`.
+A real table is tuned once, on DATASET_ROWS of its rows drawn at TUNING_SEED, nothing
+added or changed, and the parameters are frozen for every subsample, context size and arm.
+No measurement uses that draw, but its rows can recur in their test sets, most often in the
+small tables: the tuning reads them only through the choice among the combinations.
+
+`experiments/trees/tune_trees.py` runs the search and writes PARAMS, or REAL_PARAMS for
+the real tables; without a row for the current setting a tuned model raises. The fixed
+configurations stay in `models.quantiles`.
 """
 from __future__ import annotations
 
@@ -36,6 +43,17 @@ NAMES = [b + SUFFIX for b in BASES]
 # and of the dose curve.
 SETTINGS = [(generator.XI_OF_X, 2000), (0.3, 2000), (0.7, 2000), (0.9, 2000), (0.7, 10000)]
 
+# Every real table with rows of the fixed GBM quantiles. BlogFeedback and MEPS, the widest
+# external tables, are in `unit_error_real.py` only and come last.
+DATASETS = ["freMTPL2sev", "diamonds", "CPS1988", "218_house_8L", "houses", "house_16H",
+            "particulate-matter-ukair-2017", "beMTPL97", "ausprivauto0405", "norauto",
+            "AutoClaims", "Brazilian_houses", "Job_Profitability", "stock_fardamento02",
+            "nyc-taxi-green-dec-2016", "Airlines_DepDelay_10M", "OnlineNewsPopularity",
+            "superconduct", "Buzzinsocialmedia_Twitter", "Allstate_Claims_Severity",
+            "MEPS_2016_TOTEXP", "BlogFeedback"]
+# The context size of most real-data measurements; the others fit 3000 rows.
+DATASET_ROWS = 2000
+
 # The context the parameters are tuned on. The measurements start at 7000.
 TUNING_SEED = 6000
 N_TRIALS = 30
@@ -46,6 +64,7 @@ CB_LEVELS = (0.5, 0.9, 0.99, 0.999)
 PATIENCE = 50
 
 PARAMS = "hiperparametri.csv"
+REAL_PARAMS = "hiperparametri_stvarni.csv"
 PARAM_COLUMNS = ["n_estimators", "max_depth", "learning_rate", "min_samples_leaf",
                  "subsample"]
 
@@ -60,21 +79,24 @@ def _label(xi) -> str:
     return xi if isinstance(xi, str) else f"{float(xi):g}"
 
 
-def use(*, xi, n_train: int) -> None:
-    """Select the generator setting whose frozen parameters the tuned models take."""
+def use(*, xi=None, n_train: int | None = None, dataset: str | None = None) -> None:
+    """Select the setting whose frozen parameters the tuned models take: `xi` and `n_train`
+    of the generator, or a real `dataset`."""
     global _setting
-    _setting = (_label(xi), int(n_train))
+    if (dataset is None) == (xi is None) or (xi is None) != (n_train is None):
+        raise ValueError("tuned.use takes xi and n_train, or dataset")
+    _setting = (dataset,) if dataset is not None else (_label(xi), int(n_train))
 
 
 @functools.cache
-def _table() -> dict:
-    path = paths.result(PARAMS)
+def _table(real: bool = False) -> dict:
+    path = paths.result(REAL_PARAMS if real else PARAMS)
     if not path.exists():
         raise FileNotFoundError(f"{path} is missing; run experiments/trees/tune_trees.py")
     d = pd.read_csv(path, dtype={"xi": str})
     out = {}
     for r in d.to_dict("records"):
-        k = (r["model"], r["xi"], int(r["n_train"]))
+        k = (r["model"], r["dataset"]) if real else (r["model"], r["xi"], int(r["n_train"]))
         if k in out:
             raise ValueError(f"{path.name} holds two rows for {k}")
         out[k] = {c: r[c] for c in PARAM_COLUMNS}
@@ -84,11 +106,11 @@ def _table() -> dict:
 def frozen(name: str) -> dict:
     """The parameters of `name` at the setting last given to `use`."""
     if _setting is None:
-        raise RuntimeError(f"{name} needs tuned.use(xi=..., n_train=...) before a fit")
-    k = (name, *_setting)
-    if k not in _table():
+        raise RuntimeError(f"{name} needs tuned.use(...) before a fit")
+    k, table = (name, *_setting), _table(real=len(_setting) == 1)
+    if k not in table:
         raise KeyError(f"no tuned parameters for {k}")
-    return _table()[k]
+    return table[k]
 
 
 def combinations() -> list[dict]:
@@ -197,25 +219,34 @@ def context(xi, n_train: int):
                          clip=xi != generator.XI_OF_X)
 
 
+def real_context(dataset: str) -> tuple[np.ndarray, np.ndarray]:
+    """The rows one real table is tuned on, among those with a positive target."""
+    from common import datasets
+    X, y = datasets.load(dataset, positive_only=True)
+    if len(y) < DATASET_ROWS:
+        raise RuntimeError(f"too few rows ({len(y)})")
+    idx = np.random.default_rng(TUNING_SEED).permutation(len(y))[:DATASET_ROWS]
+    return X[idx], y[idx]
+
+
 def folds(n: int) -> list[tuple[np.ndarray, np.ndarray]]:
     """(fit, validation) row indices of the cross-validation, the same for every trial."""
     parts = np.array_split(np.random.default_rng([TUNING_SEED, 1]).permutation(n), N_FOLDS)
     return [(np.concatenate(parts[:i] + parts[i + 1:]), parts[i]) for i in range(N_FOLDS)]
 
 
-def score(b: str, p: dict | None, xi, n_train: int) -> tuple[float, int]:
-    """The cross-validated pinball at LEVEL and the mean number of trees. `p` None scores
-    the fixed configuration of `models.quantiles`, for reference."""
+def score(b: str, p: dict | None, X, y) -> tuple[float, int]:
+    """The cross-validated pinball at LEVEL and the mean number of trees on the context
+    (X, y). `p` None scores the fixed configuration of `models.quantiles`, for reference."""
     from common import models
-    data = context(xi, n_train)
-    q, trees = np.empty(n_train), []
-    for a, v in folds(n_train):
+    q, trees = np.empty(len(y)), []
+    for a, v in folds(len(y)):
         if p is None:
             # CatBoost's MultiQuantile refuses a single level.
             levels = CB_LEVELS if b == "CB" else (LEVEL,)
-            q[v] = models.quantiles(b, data.X[a], data.y[a], data.X[v], seed=TUNING_SEED,
+            q[v] = models.quantiles(b, X[a], y[a], X[v], seed=TUNING_SEED,
                                     levels=levels)[:, levels.index(LEVEL)]
         else:
-            q[v], n = fold_prediction(b, p, data.X[a], data.y[a], data.X[v], data.y[v])
+            q[v], n = fold_prediction(b, p, X[a], y[a], X[v], y[v])
             trees.append(n)
-    return metrics.pinball(data.y, q, LEVEL), round(np.mean(trees)) if trees else 0
+    return metrics.pinball(y, q, LEVEL), round(np.mean(trees)) if trees else 0

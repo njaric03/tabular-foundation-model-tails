@@ -45,6 +45,27 @@ def test_the_parameters_follow_the_setting(tmp_path, monkeypatch):
         tuned.frozen("GBM-tuned")
 
 
+def test_a_real_table_reads_its_own_file(tmp_path, monkeypatch):
+    params_file(tmp_path / "p.csv", monkeypatch, [ROW])
+    real = {k: v for k, v in ROW.items() if k not in ("xi", "n_train")}
+    pd.DataFrame([dict(real, dataset="diamonds", max_depth=7)]).to_csv(tmp_path / "r.csv",
+                                                                       index=False)
+    monkeypatch.setattr(tuned, "REAL_PARAMS", str(tmp_path / "r.csv"))
+    tuned.use(dataset="diamonds")
+    assert tuned.frozen("GBM-tuned")["max_depth"] == 7
+    tuned.use(dataset="houses")
+    with pytest.raises(KeyError):
+        tuned.frozen("GBM-tuned")
+    tuned.use(xi=0.7, n_train=200)
+    assert tuned.frozen("GBM-tuned")["max_depth"] == 2
+
+
+def test_a_setting_is_the_generator_or_a_table_and_never_both():
+    for bad in (dict(), dict(xi=0.7), dict(xi=0.7, n_train=200, dataset="diamonds")):
+        with pytest.raises(ValueError):
+            tuned.use(**bad)
+
+
 def test_two_rows_for_one_setting_are_refused(tmp_path, monkeypatch):
     params_file(tmp_path / "p.csv", monkeypatch, [ROW, dict(ROW, max_depth=3)])
     tuned.use(xi=0.7, n_train=200)
@@ -89,4 +110,4 @@ def test_each_library_fits_and_scores(b, package):
     q99, n = tuned.fold_prediction(b, p, data.X[a], data.y[a], data.X[v], data.y[v])
     assert q99.shape == v.shape and 1 <= n <= 30
     if b in models.SUPPORTED:
-        assert np.isfinite(tuned.score(b, None, 0.7, 200)[0])
+        assert np.isfinite(tuned.score(b, None, data.X, data.y)[0])
