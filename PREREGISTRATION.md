@@ -3951,3 +3951,12 @@ of the fall or the place of the minimum. Shifts above 50 do not occur in the tab
 surveyed, so the turn and the return are properties of the model and not of practice.
 One model, one member, one generator. Figure `figures/large_extreme_curve.png`, drawn
 after the run.
+
+## The whole response curve at eight members, 24.12.2026
+
+Written before any row of `large_extreme_curve_tabicl_nest8.csv`, after the outcome at
+one member. The same run with N_EST=8, the same contexts and shifts.
+
+C5. C1, C2, C3 and C4 hold at eight members, each as written above. The members of
+    TabICLv2 share one standardised target, and L1 and L2 held at eight, so the curve is
+    expected to be that of one member.

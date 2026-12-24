@@ -13,6 +13,8 @@ from analysis.confirm_ensemble_log import verdict
 from common import paths, tables
 
 NAME = "large_extreme_curve_tabicl.csv"
+# The same rules on other configurations, by the sections that follow the first.
+OTHERS = ["large_extreme_curve_tabicl_nest8.csv"]
 FLAT = 0.05          # changes of the median curve below this many clean sd are not a turn
 NEED = 8
 TAGS = ["q50", "q90", "q99", "q999"]
@@ -132,13 +134,16 @@ def figure(d):
 
 
 def main():
-    path = paths.result(f"h2_leverage/{NAME}")
-    if not path.exists():
-        print(f"{NAME}: not there yet")
-        return
-    d = tables.ok_rows(pd.read_csv(path))
-    rules(d)
-    figure(d)
+    for name in (NAME, *OTHERS):
+        path = paths.result(f"h2_leverage/{name}")
+        if not path.exists():
+            print(f"{name}: not there yet")
+            continue
+        print(f"\n{name}")
+        d = tables.ok_rows(pd.read_csv(path))
+        rules(d)
+        if name == NAME:
+            figure(d)
 
 
 if __name__ == "__main__":
