@@ -9,12 +9,13 @@ written with this script, before the run; the figure was drawn after it.
 import numpy as np
 import pandas as pd
 
-from analysis.confirm_ensemble_log import verdict
+from analysis.confirm_ensemble_log import verdict as say
 from common import paths, tables
 
 NAME = "large_extreme_curve_tabicl.csv"
 # The same rules on other configurations, by the sections that follow the first.
 OTHERS = ["large_extreme_curve_tabicl_nest8.csv"]
+TABDPT = "large_extreme_curve_tabdpt.csv"
 FLAT = 0.05          # changes of the median curve below this many clean sd are not a turn
 NEED = 8
 TAGS = ["q50", "q90", "q99", "q999"]
@@ -51,7 +52,13 @@ def measured_return(g):
     return float(x[i] - y[i] * (x[i + 1] - x[i]) / (y[i + 1] - y[i]))
 
 
-def rules(d):
+def rules(d, judged=("C1", "C2", "C3", "C4"), prefix=""):
+    def verdict(rule, ok, detail):
+        if rule in judged:
+            say(prefix + rule, ok, detail)
+        else:
+            print(f"{rule:4s} --     {detail}")
+
     c = curve(d, "delta_q99")
     print("delta of Q(0.99) in clean sd, median over seeds:")
     print(c.round(3).to_string())
@@ -88,6 +95,23 @@ def rules(d):
                       for xi, r in good.iterrows()))
     print(f"     measured over predicted return shift, median {ratio.median():.3f}, "
           f"from {ratio.min():.3f} to {ratio.max():.3f}; predicted median {pred.median():.0f}")
+
+
+def law(d, tags=("q99", "q999")):
+    """D1 and D2: the slope and the level at a shift of 20000, at the given levels."""
+    far = d[d.dose == 20000]
+    band = lambda stat: ((far[[f"{stat}_{t}" for t in tags]] >= 0.9)
+                         & (far[[f"{stat}_{t}" for t in tags]] <= 1.1)).all(axis=1)
+    gap = float(d[[f"gap_{t}" for t in TAGS]].max().max())
+    say("D0", gap <= 1e-3, f"largest gap in units of the mean target {gap:.1e}")
+    for rule, ok in (("D1", band("slope") & (far[[f"corr_{t}" for t in tags]] >= 0.99)
+                      .all(axis=1)), ("D2", band("ratio"))):
+        by = ok.groupby(far.xi).agg(["sum", "size"])
+        say(rule, bool((by["sum"] >= 9).all()),
+            ", ".join(f"xi {xi}: {int(r['sum'])} of {int(r['size'])}"
+                      for xi, r in by.iterrows()))
+    cols = [f"{s}_{t}" for s in ("slope", "ratio", "corr", "d") for t in TAGS]
+    print(far[cols].agg(["min", "median", "max"]).T.round(6).to_string())
 
 
 def figure(d):
@@ -144,6 +168,14 @@ def main():
         rules(d)
         if name == NAME:
             figure(d)
+    path = paths.result(f"h2_leverage/{TABDPT}")
+    if path.exists():
+        print(f"\n{TABDPT}")
+        d = tables.ok_rows(pd.read_csv(path))
+        law(d)
+        rules(d, judged=("C1", "C4"), prefix="D3 ")
+    else:
+        print(f"{TABDPT}: not there yet")
 
 
 if __name__ == "__main__":

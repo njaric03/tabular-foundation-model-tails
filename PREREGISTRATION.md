@@ -3960,3 +3960,34 @@ one member. The same run with N_EST=8, the same contexts and shifts.
 C5. C1, C2, C3 and C4 hold at eight members, each as written above. The members of
     TabICLv2 share one standardised target, and L1 and L2 held at eight, so the curve is
     expected to be that of one member.
+
+## The large-extreme law and the response curve on TabDPT, 24.12.2026
+
+Drafted with Claude and written before any TabDPT row of `large_extreme.py`. The only
+runs before it were two fits on random numbers, to see that the weights load in the
+cloud. These are blind predictions on a second model.
+
+TabDPT 1.2.0 standardises the context targets by their mean and sd
+(`normalize_data(train_y, return_mean_std=True)` in `regressor.py`, with 1e-6 added to
+the sd), predicts a distribution over 2048 fixed bins on [-10, 10] of the standardised
+target and maps back by the same mean and sd. `common/adapters/tabdpt.py` reads
+quantiles off those bins, from one member. That is the form q = m + s F(z); F is smooth
+inside a bin and piecewise smooth across bins, and the package clips at 8 sd
+(`clip_sigma`), which the added row exceeds at every shift above about 8, so near the
+limit context F does not depend on the added row's own standardised value. The
+prediction is that the law holds all the same.
+
+`run/large_extreme_curve.sh`, last part: MODELS=TabDPT, XI=0.5,0.8, ten seeds, 2000
+context rows, the eighteen shifts of the curve, one member, CPU, output
+`large_extreme_curve_tabdpt.csv`. Verdicts from `python -m analysis.large_extreme_curve`.
+
+D0. `gap` is at most 1e-3 at every level in every cell.
+D1. As L1 at the levels 0.99 and 0.999: at a shift of 20000, `slope` lies in [0.9, 1.1]
+    and `corr` is at least 0.99, in at least 9 of 10 seeds at each xi.
+D2. As L2 at the levels 0.99 and 0.999, in at least 9 of 10 seeds at each xi.
+D3. C1 and C4 as written for TabICLv2, the range of the minimum included.
+
+The levels 0.5 and 0.9 are reported and not judged in D1 and D2: on the limit context
+the bins near the clean rows may hold nearly all of the mass, and a D that is zero to
+the precision of the bins leaves a ratio undefined. C2 and C3 are reported without a
+verdict.
