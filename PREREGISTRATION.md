@@ -4559,3 +4559,62 @@ classes of tail and over generators nobody wrote by hand. A fit that is told the
 the shape in the same 2000 rows, so the rows hold it. For TabICLv2 the cost of the row at 0.99, the
 gain of the log on clean contexts and the repair by the cap hold beyond the generator of
 chapter 4. For GBM the repairs do not pay. TabPFN has not been run on these designs.
+
+## The large-extreme law for several rows, 25.12.2026
+
+Drafted with Claude and written before any row of the three files below. The law of
+24.12 needs less than it assumed. Let G(y) be a prediction as a function of the context
+targets, with G(c y) = c G(y) for c > 0 and G(y + b) = G(y) + b. For clean targets y with
+mean ybar and k added rows with the targets ybar + t v, v fixed,
+
+    G(y, ybar + t v) = ybar + t G((y - ybar) / t, v) = ybar + t D + C + O(1/t)
+
+whenever G is twice differentiable at (0, ..., 0, v), where D = G(0, ..., 0, v) and C is
+the derivative of G there along (y - ybar, 0). One row with v = 1 is the law of 24.12.
+An average of such predictions is again one, so an ensemble needs no argument of its own.
+The derivation is in the thesis notes; this section tests it on TabICLv2 for k > 1.
+
+What was seen before these rules. Everything of 24.12 for one row: slope over D of 0.990
+to 1.001 and formula over q of 0.967 to 1.028 at a shift of 20000, D of 1.6e-5 at 0.99 and
+4.2e-4 at 0.999, the rest beyond the linear term within 0.09 clean sd at 0.5 to 0.99 from
+a shift of 5000 on. For more than one row nothing, except one smoke cell of the script
+below at 300 context rows, three graded rows, xi 0.7, one seed, a size no rule uses: D at
+0.99 of 4.5e-3, `fit` 1.000, `err` 1e-4, and 1e-3 without C. It was deleted. The
+thresholds of M0 to M3 are set with the one-row numbers in view. M4 is blind.
+
+`experiments/h2_leverage/large_extreme_rows.py` and `large_extreme_profile.py`, runner
+`run/large_extreme_rows.sh`, verdicts from `python -m analysis.large_extreme_rows`.
+TabICLv2, 2000 context rows, 900 test rows, ten seeds, levels 0.5, 0.9, 0.99 and 0.999,
+four threads, CPU. The added rows sit at features drawn like the context. The dose is
+sd(all targets) / sd(clean targets); the response is read at 20000 against 5000.
+
+File `large_extreme_rows_tabicl_nest1.csv`: one member, XI=0.3,0.7,0.9, k = 2, 5 and 20
+rows, three patterns of v (`equal` all 1, `graded` j / k, `signs` alternating -1 and 1),
+270 cells. File `large_extreme_rows_tabicl_nest8.csv`: eight members, xi 0.7, k = 5,
+`equal`, 10 cells. Per cell and level: `gap`, the largest gap over the test rows between
+the prediction on (0, ..., 0, 1e6 v) / 1e6 and D, in units of sum |v| / N; `fit`, the
+slope through the origin over the test rows of (q - q_ref) / (t - t_ref) on D, and `corr`
+their correlation; `err`, the median over the test rows of |q - ybar - t D - C| over
+(median |q - ybar| + sd), with C from two fits on the targets (+-(y - ybar) / t_ref, v).
+A group is one xi, k and pattern, ten seeds.
+
+M0. D is sound: `gap` is at most 1e-2 at every level in every cell.
+M1. The slope is D: `fit` lies in [0.9, 1.1] and `corr` is at least 0.99 at the levels
+    0.9, 0.99 and 0.999, in at least 9 of 10 seeds in every group. The level 0.5 is
+    reported: where D is near zero over all test rows a ratio to it is not judged.
+M2. The level is ybar + t D + C: `err` is at most 0.05 at each of the four levels, in at
+    least 9 of 10 seeds in every group.
+M3. M0 to M2 hold at eight members (printed as M0/8 to M2/8).
+M4. D follows the step of a sample quantile within a factor of three in the share of
+    added rows. File `large_extreme_profile.csv`: one member, k = 1, 2, 5, 10, 20, 50, 100
+    and 200 equal rows on the context features of the ten seeds, D the median over the
+    test rows of the prediction on (0, ..., 0, 1, ..., 1). (a) D is at most 0.05 where
+    k / N is at most (1 - a) / 3: at 0.99 for k up to 5, at 0.9 for k up to 50. (b) D is at
+    least 0.5 where k / N is at least 3 (1 - a): at 0.999 for k from 10, at 0.99 for k
+    from 100. (c) D does not fall as k grows, at 0.9, 0.99 and 0.999. Each in at least 8
+    of 10 seeds.
+
+A failure of M1 or M2 with M0 holding means G is not smooth at (0, ..., 0, v) for that v,
+or the remainder is not yet small at 20000. A failure of M4 says where the response to a
+group of rows is the model's own and not what the level demands; it does not touch the
+law. Nothing here is a claim about shifts that occur in data, nor about TabPFN.
