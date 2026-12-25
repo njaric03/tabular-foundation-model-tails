@@ -4732,3 +4732,66 @@ Z4. The same at 0.999 lies in [1/3, 3], with the share measured at 0.99.
 Z3 can fail where the model's ratio Q(0.99) / Q(0.9) is noisy from row to row, since
 scatter costs and a share measured on tercile medians does not see it; that would make
 the law a lower bound for that model and not an estimate.
+
+## Several rows on TabDPT and the cost of a shape not followed, outcome, 25.12.2026
+
+The TabDPT files are complete, 60 and 80 cells, tabdpt 1.2.0 on the CPU at two threads;
+the two cost files 100 cells each, tabicl 2.1.1 and scikit-learn 1.9.1, CPU. No failed
+cell. The TabPFN files wait for the GPU.
+
+```text
+TabDPT, shift 20000 against 5000, range over the 60 cells:
+  level     fit              err             gap over |D|, median and largest
+  0.5    0.9999-1.0000   0.0000-0.0003
+  0.9    0.9997-1.0006   0.0000-0.0001
+  0.99   0.9989-1.0002   0.0000-0.0001     0.004   3.9
+  0.999  0.9999-1.0001   0.0000-0.0001     0.005   0.039
+
+D by the number of equal added rows, median over ten seeds:
+  rows   share    TabDPT 0.99   0.999     TabICLv2 0.99   0.999
+  1      0.0005     0.0020      0.015        1.6e-05     4.5e-04
+  5      0.0025     0.0018      0.21         5.1e-05     2.5e-03
+  10     0.0050     0.0022      0.43         2.4e-04     9.0e-03
+  20     0.0099     0.0036      0.69         3.0e-02     0.11
+  50     0.0244     0.93        1.40         0.16        0.40
+  100    0.0476     1.05        1.60         0.99        1.53
+
+Excess expected pinball loss in %, median over ten seeds, 2000 context rows:
+                      0.99                          0.999
+  family      share  none  law  shape actual   none   law  shape actual
+  TabICLv2
+  gpd          0.44   2.9  0.9   2.6    5.3    11.3   3.6   23.0   22.6
+  burr         0.61   3.8  0.6   2.3    4.1    13.8   2.1   24.5   21.8
+  studentt     0.53   3.9  0.9   2.8    5.0    13.6   3.1   23.0   22.1
+  lognormal    0.76   8.5  0.5   9.4   10.0    38.0   2.2   76.9   63.0
+  weibull      0.86  13.8  0.3  14.6   15.9    70.2   1.5  101.0   85.4
+  GBM
+  gpd          0.47   2.9  0.8   6.8    9.6    11.3   3.2   25.0   33.4
+  lognormal    0.49   8.5  2.2  18.2   23.5    38.0  10.1   65.9  128.7
+```
+
+N0  FAILS for TabDPT: the largest gap is 3.9 times the median |D|, in one cell of twenty
+    equal rows at 0.99, where D over the test rows is near a step and the largest gap
+    over rows is set against a median. The median gap over cells is 0.4% at 0.99 and
+    0.5% at 0.999. A largest gap over rows against a median is a poor yardstick a third
+    time; the rule stands as written for TabPFN.
+N1  HOLDS for TabDPT, 6 of 6 groups, 10 of 10 seeds in each, at all four levels.
+N2  HOLDS for TabDPT, 6 of 6 groups, 10 of 10 seeds in each, at all four levels.
+Z1  HOLDS: within 23% of (1 - phi)^2 in all five families.
+Z2  HOLDS: 3.87, 3.58 and 3.45 for gpd, burr and studentt; 4.45 lognormal, 5.03 Weibull.
+Z3  FAILS for both models: the median of `shape` / `law` at 0.99 is in [0.5, 2] in 0 of
+    10 cells for TabICLv2 (3.6 to 187) and 1 of 10 for GBM.
+Z4  FAILS for both: 0 of 10 cells for TabICLv2 (7.6 to 348), 1 of 10 for GBM.
+
+What it shows. The law for several rows holds on a second model. Its D answers a group of
+rows far sooner than TabICLv2's: five equal rows move TabDPT's Q(0.999) by a fifth of
+their size and TabICLv2's by a four-hundredth. The cost law is sound arithmetic for
+five families and a poor account of what a model pays: with its own ratio Q(a) / Q(0.9)
+on the true anchor TabICLv2 pays 3 to 4 times the law at 0.99 in the power-law families,
+and at 0.999 more than a forecast that follows no shape at all (23% against 11% on the
+GPD design). Read after the result, on three seeds of two families: the share measured
+at 0.99 does not carry to 0.999 (the slope of the model's log ratio on the true one is
+0.02 to 0.3 there), and the ratio scatters from row to row by 0.2 to 0.3 in logs. So
+(1 - phi)^2 `none` is a floor for the cost of the shape, and the numbers of direction 3
+of this morning (0.95% and 3.85% at a share of 0.44) are that floor and not TabICLv2's
+cost. What it does not show: anything on TabPFN.

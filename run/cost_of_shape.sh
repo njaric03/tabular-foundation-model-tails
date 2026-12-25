@@ -17,5 +17,5 @@ if [ "$3" = gpu ]; then
   unset TFM_STRICT
   export TABPFN_DEVICE=cuda TABPFN_PRECISION=fp32 TABICL_DEVICE=cuda TABICL_PRECISION=fp32
 fi
-MODELS=$1 N_EST=${2:-1} N_GRID=2000,8000 SEEDS=10 N_TEST=900 OUTPUT=cost_of_shape_$OUT.csv \
+MODELS=$1 N_EST=${2:-1} N_GRID=${N_GRID:-2000,8000} SEEDS=10 N_TEST=900 OUTPUT=cost_of_shape_$OUT.csv \
   $PY -u experiments/h1_shape_vs_scale/cost_of_shape.py
