@@ -4331,3 +4331,36 @@ TabPFN-v3.5, where the failures are all of the correlation over the test rows an
 the slope. What it shows: far out, the added row moves the prediction by the formula on
 both models. What it does not show: a fall of Q(0.99) at a shift of 50 like that of
 TabICLv2, which is not a common property of the three models.
+
+## Corrections after a review of the code, 25.12.2026
+
+Post hoc, no model fitted. The review found no error that turns a verdict above.
+
+**A constant was missing from the comparison.** `analysis/oracle_gap.py` now also gives the
+gap of a constant: the quantile of the context target as the forecast for every test row.
+On the generator, clean, xi 0.7, it is 7.6% at 0.99 and 9.6% at 0.999. TabPFN-V3 at eight
+members on the raw target is worse at both (8.7% and 19.1%), TabICLv2 at 0.999 (17.7% at
+eight members), and so is every tree on the raw target at 0.999. With the log TabPFN-V3,
+TabPFN-3.5 and TabICLv2, at one and eight members, are below it in 20 of 20 seeds at 0.99
+and in 16 to 20 at 0.999.
+
+**The designs shift5 and shift20 cannot rank models.** There the same constant has a gap of
+0.3% and 0.8% at 0.99 and about 0.5% at 0.999, below log on TabICLv2 and below the best
+tuned tree: a location that spreads over 5 or 20 is small beside Q(0.99) = 34 of the noise.
+S7 stays failed as written, but the sentence that a boosted tree does as well where the
+features move only the location is withdrawn: a forecast blind to the features does better
+than both. S1 to S3 compare the arms of one model and are not touched.
+
+**The unit of the dose curve is the seed.** The two xi of a seed share their covariates and
+uniforms, so the 40 tasks of D1 to D5 are 20 independent draws (rule 6 of RULES.md). The
+verdicts stay on the 40 tasks they were predicted on. By seed, mean over the two xi, at an
+sd shift of 50 the raw loss rises at 0.99 and at 0.999 in 20 and 20 of 20 for TabPFN-V3 at
+one member, 13 and 16 at eight, and for TabPFN-3.5 in float32 20 and 20 at one, 1 and 13
+at eight.
+
+**The true mean in `truncated_support.py`** was that of the ideal GPD, not of the
+generator's capped law (the correction of 22.10.2026 reached the pinball only). The column
+`ratio_true` of its six files is divided by 1 - 1e-9^(1 - xi), which is exact, and the
+script now does the same: nothing changes beyond 0.002 at xi 0.5 and 0.7, and at xi 0.9 the
+ratio of TabPFN-V3 at one member goes from 0.344 to 0.393, of TabICLv2 from 0.556 to 0.636,
+of GBM from 0.962 to 1.100. `ratio_truncated` was right.
