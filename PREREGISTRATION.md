@@ -4180,3 +4180,63 @@ and the second largest value also cut true quantiles: they cost on the clean con
 gain of `ten` comes from two light tables, visualizing_soil and bank8FM, and a little from
 218_house_8L; on the insurance tables it changes nothing beyond 0.5%. B1 to B4 are read for
 `ten`; the other bounds are reported.
+
+## The log off its natural scale, outcome for TabICLv2 at one member and the tuned trees, 25.12.2026
+
+2520 cells per model, none failed, `python -m analysis.log_scale`. Median gap to the true
+quantiles, clean context, xi 0.7 (tail index 0 for the lognormal):
+
+```text
+                0.99: raw   clip    log    best tuned tree    0.999: raw   clip    log
+scale                4.0%   3.7%   0.8%         4.9%                17.4%  18.5%   2.3%
+shift5               4.3%   4.2%   1.4%         1.1%                13.7%  13.8%  10.6%
+shift20              2.8%   2.6%   1.2%         1.2%                18.8%  18.8%  13.3%
+lognormal            5.6%   5.6%   1.3%        10.8%                30.5%  30.5%   2.9%
+segment             10.1%  16.9%  11.3%        14.7%                58.5%  83.1%  24.8%
+```
+
+S0  Holds: the 120 cells of the design scale equal the stored ones to 4e-16.
+S1  Holds: log's gap at 0.99 is 0.8% on scale, 1.4% on shift5, 1.2% on shift20.
+S2  Holds: on shift5 log is below raw at 0.99 in 18 of 20 seeds.
+S3  Holds: at 0.999 in 19 of 20 seeds on shift5 and 16 of 20 on shift20.
+S4  Holds: on the lognormal log's gap is 1.3%, below raw in 20 of 20.
+S5  FAILS: the row changes log's loss at 0.99 by +0.2% on scale, +0.4% on shift20, +1.0% on
+    the lognormal, +1.6% on shift5 and -1.2% on the segment; the bound was 1%.
+S6  Holds: for GBM tuned the log changes the loss at 0.99 by -0.3% on both shift designs.
+S7  FAILS: on shift5 the best tuned tree is closer to the truth than log on TabICLv2 (1.1%
+    against 1.4%), and on shift20 they are level at 1.2%.
+
+What it shows. At 0.99 the log's gain is not a product of the multiplicative design: off
+its natural scale it still takes off more than half of raw's gap. At 0.999 most of it is:
+on scale the log cuts the gap from 17% to 2%, on the two shift designs from 14% to 11% and
+from 19% to 13%. The large lead of TabICLv2 over the tuned trees is a property of designs
+whose features move the scale. Where they move only the location, a boosted tree tuned on
+another design does as well. With the added row log is above raw at 0.999 on the shift
+designs in 14 and 18 of 20 seeds, because the row lifts raw's too low Q(0.999).
+
+Read after the result: on the segment the log does not beat raw at 0.99 (8 of 20 seeds) but
+beats it at 0.999 (19 of 20). `transforms.choose` names the log in every one of these
+contexts. The bound `ten` changed no median here and costs nothing on a clean context.
+
+## The bounded log, outcome, 25.12.2026
+
+750 contexts on the 25 test tables, TabICLv2 at one member, none failed; the plain log
+repeats the stored losses exactly. `python -m analysis.log_guard test`, geometric means:
+
+```text
+            0.99: ten/log  ten/raw  ten/clip    0.999: ten/log  ten/raw  ten/clip
+  clean            0.0%     +1.5%     +1.4%           -1.0%     +5.5%     +5.5%
+  visible         -9.0%     -2.3%     +4.1%          -23.6%     -9.3%     +7.3%
+  random          -5.6%     -4.0%     +2.1%          -15.7%    -10.5%     +6.8%
+```
+
+B1  Holds: at 0.999 -23.6% under the visible error, -1.0% on the clean context.
+B2  Holds: contexts above ten times raw's loss at 0.999 fall from 15 to 0.
+B3  Holds: 0.0% at 0.99 on the clean context.
+B4  Holds: +7.3% above clip_200 at 0.999 under the visible error.
+
+What it shows. The bound removes every blow-up and costs nothing, and the bounded log is
+still no better than the cap on these tables. Most of the gain sits where the blow-ups
+were: without SAT11-HAND-runtime-regression it is -7.6% under the visible error, without
+superconduct as well -1.3%. So it is a safety device for whoever takes the log, as the
+reading rule foresaw, and no reason to take it on a target it does not suit.

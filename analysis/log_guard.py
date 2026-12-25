@@ -92,7 +92,7 @@ def test():
         blow = {k: int((w["999"][k] > 10 * w["999"].raw).sum()) for k in ("log", "guard")}
         verdict("B2", blow["guard"] <= 3, f"contexts above ten times raw at 0.999: {blow}")
         verdict("B3", abs(b.clean - 1) <= 0.005, f"0.99 clean, guard/log {b.clean - 1:+.2%}")
-        c = geo(w["999"].guard, w["999"].clip)
+        c = geo(w["999"]["guard"], w["999"]["clip"])
         verdict("B4", c.visible >= 1, f"0.999 visible, guard/clip {c.visible - 1:+.2%}, clean "
                                       f"{c.clean - 1:+.2%}")
 
