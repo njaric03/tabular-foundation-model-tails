@@ -46,6 +46,9 @@ CCLIP_FLOOR = 0.01
 CHOOSE_WEIGHT = 3.5
 CHOOSE_C = 200.0
 
+# The candidate bounds on the back-transformed quantiles of the arm `log`, 25.12.2026.
+LOG_BOUNDS = ("max", "second", "ten", "cap")
+
 
 def robust_sd(y) -> float:
     """IQR / 1.349: consistent for the sd of a normal, insensitive to outliers."""
@@ -75,6 +78,31 @@ def choose(y) -> str:
     if (y > np.median(y) + CHOOSE_C * robust_sd(y)).any():
         return "clip"
     return "raw"
+
+
+def log_bound(kind, y) -> float:
+    """An upper bound for the quantiles of the arm `log`, from the context target alone.
+
+    A quantile fitted on log(y) comes back through exp, so an error on the log scale can
+    return a value far beyond anything in the context. The bound cuts such values and
+    changes nothing below it. The kinds are LOG_BOUNDS:
+
+        max       the largest context value; one extreme row lifts it
+        second    the second largest, which one extreme row leaves alone
+        ten       ten times the second largest
+        cap       the cap of clip_200, median + 200 robust sd
+    """
+    y = np.asarray(y, dtype=float)
+    second, largest = np.partition(y, -2)[-2:]
+    if kind == "max":
+        return float(largest)
+    if kind == "second":
+        return float(second)
+    if kind == "ten":
+        return float(10.0 * second)
+    if kind == "cap":
+        return float(np.median(y) + CHOOSE_C * robust_sd(y))
+    raise ValueError(kind)
 
 
 def sd_cap(y, tau=TAU, iters=80):

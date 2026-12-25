@@ -9,7 +9,7 @@ import warnings
 
 import numpy as np
 import pytest
-from scipy.stats import genpareto
+from scipy.stats import genpareto, norm
 
 from common import metrics
 
@@ -240,3 +240,12 @@ def test_calibration_factors_minimise_the_pinball():
         assert metrics.pinball(y, c_mul * q, tau) <= metrics.pinball(y, c * c_mul * q, tau)
     for d in (-0.05, 0.05):
         assert metrics.pinball(y, q + c_add, tau) <= metrics.pinball(y, q + c_add + d, tau)
+
+
+@pytest.mark.parametrize("q", [-1.0, 0.5, 5.0, 60.0])
+def test_lognormal_expected_pinball_matches_the_integral(q):
+    u = (np.arange(1_000_000) + 0.5) / 1e6
+    y = 2.0 * np.exp(1.5 * norm.ppf(u))
+    for a in (0.5, 0.99):
+        got = float(metrics.lognormal_expected_pinball(q, 2.0, 1.5, a))
+        assert got == pytest.approx(metrics.pinball(y, np.full_like(y, q), a), rel=1e-3)

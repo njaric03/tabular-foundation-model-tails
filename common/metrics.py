@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 from scipy.optimize import brentq
-from scipy.stats import genpareto
+from scipy.stats import genpareto, norm
 
 # The quantile levels most experiments ask a model for.
 LEVELS = [0.5, 0.9, 0.99]
@@ -180,6 +180,18 @@ def gpd_cap_offset(sigma, xi, p=1e-9):
     sigma at xi = 0.7, 1.26 sigma at xi = 0.9 (correction of 22.10.2026).
     """
     return np.asarray(sigma, float) * p ** (1.0 - xi) / (1.0 - xi)
+
+
+def lognormal_expected_pinball(q, scale, sigma, tau):
+    """E rho_tau(Y - q) per row for Y = scale * exp(sigma * N), N standard normal, in
+    closed form: E(Y - q)+ = m Phi(d + sigma) - q Phi(d) with d = log(scale / q) / sigma
+    and m = scale * exp(sigma^2 / 2) for q > 0, and m - q below.
+    """
+    q, scale = np.asarray(q, float), np.asarray(scale, float)
+    m = scale * np.exp(sigma ** 2 / 2.0)
+    d = np.log(scale / np.maximum(q, 1e-300)) / sigma
+    plus = np.where(q > 0, m * norm.cdf(d + sigma) - q * norm.cdf(d), m - q)
+    return plus - (1.0 - tau) * (m - q)
 
 
 def shift_for_pinball(y, q, tau) -> float:

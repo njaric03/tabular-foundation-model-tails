@@ -4068,3 +4068,95 @@ C5  HOLDS. C1: one fall and one rise at each xi, the minimum at a shift of 1000 
 The curve at eight members is that of one member. Figures
 `figures/large_extreme_curve.png` (TabICLv2, one member) and
 `figures/large_extreme_curve_tabdpt.png`, drawn after the runs.
+
+## The log off its natural scale, a bounded log and an arm chosen by validation, 25.12.2026
+
+Drafted with Claude and written before any fit of a foundation model by the three scripts
+below. The scripts were started once with GBM to see that they run: `log_scale.py` on two
+seeds with 400 context rows, the other two on one repeat of bank8FM, a development table,
+with 600. Those files were deleted.
+
+**A. Where the log is not the natural scale.** Every synthetic measurement of the log used
+y = s(x) Z, where the log turns the features' effect into a shift of log Z. The gap to the
+true quantiles at 0.99 (`analysis/oracle_gap.py`, computed today from stored runs) falls
+under the log from 4.0% to 0.8% for TabICLv2 and from 8.7% to 1.1% for TabPFN-V3 at eight
+members. How much of that belongs to the design is unknown. `experiments/h3_repair/
+log_scale.py`, `run/log_scale.sh`: the designs scale (the control), shift5 and shift20
+(the features move the location, the scale is constant), lognormal and segment, defined in
+the script; TabICLv2 at one and eight members, GBM fixed and tuned, LGBM tuned; 20 seeds,
+2000 context rows, clean and with one row at an sd shift of 20; the exact expected pinball.
+Judged at xi 0.7, clean, unless said; xi 0.9 is reported.
+
+S0. The design scale repeats the stored cells of TabICLv2 at one member: the largest
+    relative gap in the expected pinball is at most 1%.
+
+For each foundation model and ensemble size:
+
+S1. The natural scale matters: log's median gap at 0.99 is larger on shift20 than on scale.
+S2. The log still pays off it: on shift5 log is below raw at 0.99 in at least 14 of 20 seeds.
+S3. At 0.999 log is below raw in at least 14 of 20 seeds on shift5 and on shift20.
+S4. On the lognormal log's median gap at 0.99 is below 1.5%, and it is below raw in at least
+    14 of 20 seeds.
+S5. The log removes the added row in every design: its loss at 0.99 with the row is within
+    1% of its clean loss, in the median.
+S7. Log's median gap at 0.99 is below that of the better of GBM and LGBM tuned under its
+    best arm, in every design.
+
+S6. For GBM tuned the log changes the loss at 0.99 by less than 2% in the median on shift5
+    and on shift20.
+
+How it is read. If S2 or S3 fails, the advantage of the log on the generator is a property
+of the multiplicative design, and chapter 6 has to say so. If they hold and S1 holds, the
+log owes part of its gain to the design and keeps the rest without it. The tuned trees use
+parameters tuned on the design scale, which can only hurt them on the others; S7 is read
+with that said. Nothing here has a target with values near zero or below, where the log
+cannot be used at all.
+
+**B. The log with a bound.** At 0.999 the log returns now and then a value far beyond the
+context. For TabICLv2 on the 25 test tables of `arm_choice.py` its loss exceeds ten times
+raw's in 15 of 750 contexts, 13 on SAT11-HAND-runtime-regression and 2 on superconduct, all
+under an error: this is known and the predictions below are made with it. Four bounds from
+the context target alone (`transforms.log_bound`): ten times the second largest value, the
+largest, the second largest, and the cap of clip_200. One is chosen on 13 development
+tables (the eight pilot tables and the five insurance tables, five repeats), then the 25
+tables are fitted, ten repeats, TabICLv2 at one member (`run/log_guard.sh`).
+
+The choice, by `python -m analysis.log_guard dev`: the lowest geometric mean over tables
+and the three contexts of the loss at 0.999 against the plain log, among the bounds whose
+geometric mean at 0.99 on the clean context is at most 0.5% above the log's; within 0.1% of
+the lowest the least intrusive wins, in the order ten, max, second, cap. The choice is
+committed before the first test fit. For the chosen bound on the 25 tables:
+
+B1. At 0.999 it is below the plain log under the visible error, and at most 0.5% above it
+    on the clean context (geometric means).
+B2. Contexts above ten times raw's loss at 0.999 fall from 15 to at most 3.
+B3. At 0.99 on the clean context it is within 0.5% of the plain log.
+B4. It does not reach the cap: at 0.999 under the visible error its geometric mean against
+    clip_200 is at least 1.
+
+How it is read. B4 failing would make the bounded log the best treatment measured at 0.999.
+B4 holding means the bound is a safety device for whoever takes the log and no reason to
+take it. The bounds are also applied to every fit of part A, where their cost on true
+large quantiles is exact; that is reported without a prediction.
+
+**C. The arm chosen by validation inside the context.** The rival of `transforms.choose`:
+three folds of the context, every arm fitted on two and scored on the third by the pinball
+at 0.99 in the units of the target, the lowest wins (`experiments/h3_repair/
+arm_validation.py`, `run/arm_validation.sh`). Same 25 tables, draws and stored test losses
+as the rule; TabICLv2 and GBM at one member. Units and ratios as in the section of the
+rule. The stored outcomes of the arms are known, among them that the best arm chosen on the
+test rows is 1.8% below raw on the clean context and 8.8% under the visible error; which
+arm the folds pick is not.
+
+V1. TabICLv2, against raw: the geometric mean is below 1 in all three contexts.
+V2. Against always the log: below 1 on the clean context and under the visible error.
+V3. Against the rule: below 1 under the visible error, within 1% on the clean context.
+V4. Against always the cap: at least 0.99 under the visible error, so it does not beat it
+    by more than 1%.
+V5. Choosing by the loss at 0.95, where more rows inform, is within 1% of choosing by the
+    loss at 0.99 on the clean context.
+V6. GBM: below the rule under the visible and the random error, because it sees that GBM
+    wants the log there on light targets too.
+
+How it is read. The validation costs up to nine more fits per context. If V3 fails, the rule
+that costs nothing is at least as good and the validation has no case.

@@ -203,3 +203,13 @@ def test_choose_caps_a_light_target_with_a_gross_error_and_ignores_it_in_the_wei
     assert transforms.choose(bad) == "clip"
     assert abs(transforms.upper_tail_weight(bad) - transforms.upper_tail_weight(y)) < 0.05
 
+
+
+def test_only_the_bounds_that_skip_the_largest_value_survive_one_gross_error():
+    y = _pareto(2000, 0.7, 3)
+    bad = y.copy()
+    bad[int(np.argmax(y))] *= 100
+    for kind in ("second", "ten", "cap"):
+        assert transforms.log_bound(kind, bad) == pytest.approx(transforms.log_bound(kind, y))
+    assert transforms.log_bound("max", bad) == pytest.approx(100 * y.max())
+    assert transforms.log_bound("ten", y) == pytest.approx(10 * np.sort(y)[-2])

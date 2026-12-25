@@ -71,7 +71,9 @@ ENV_KNOBS = ["MODELS", "MODEL", "SEEDS", "N_EST", "XI", "DOSES", "DOSE_MODE",
              # TabPFN in float32 when `fp32`, the package default when unset, 22.12.2026
              "TABPFN_PRECISION",
              # TabICL's device and precision; CPU and the package default when unset, 23.12.2026
-             "TABICL_DEVICE", "TABICL_PRECISION"]
+             "TABICL_DEVICE", "TABICL_PRECISION",
+             # the designs of log_scale.py and the folds of arm_validation.py, 25.12.2026
+             "DESIGNS", "FOLDS"]
 
 COLUMNS = (["utc", "output", "script", "git_sha", "git_dirty", "python",
             "platform", "venv"]
