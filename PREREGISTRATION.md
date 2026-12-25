@@ -4515,3 +4515,47 @@ few rows and the shape only from many, with no family and no context size in the
 fails, the deficit at 2000 rows is a matter of information and not of the model. If R1, R2 or
 R4 fails, the claim keeps "on the generator of chapter 4". A rule that holds for TabICLv2 and
 not for GBM is reported per model.
+
+## Tail shape by context size and generators drawn at random, outcome, 25.12.2026
+
+`python -m analysis.general_designs`. TabICLv2 at one member and GBM, the CPU, 480 share
+cells and 540 cells with the row per model. One of the 60 random generators (seed 37000) has
+the same scale in half of its rows, so its shares are undefined; it is left out of G4 and G5
+and counted against them. The run script got `PART` after the predictions, to split GBM.
+
+Median share of the true change, by context rows:
+
+```text
+                    TabICLv2 x1: shape      scale        GBM: shape        scale
+                    500  2000  8000   500  2000  8000   500  2000  8000   500  2000  8000
+gpd                0.14  0.51  0.74  0.94  0.98  0.98 -0.03  0.50  0.84  0.81  0.87  0.90
+burr               0.30  0.67  0.78  0.94  0.95  0.98 -0.14  0.48  0.87  0.77  0.82  0.90
+studentt           0.20  0.58  0.79  0.95  0.96  0.97  0.04  0.53  0.84  0.78  0.88  0.92
+lognormal          0.36  0.76  0.88  0.95  0.99  0.98 -0.07  0.48  0.79  0.81  0.89  0.94
+weibull            0.40  0.85  0.90  0.97  0.97  0.98 -0.02  0.62  0.81  0.69  0.84  0.89
+random generators  0.16  0.39  0.56  0.87  0.93  0.97 -0.10  0.18  0.42  0.76  0.83  0.89
+```
+
+G1  Holds for both, 19 or 20 of 20 seeds in every family.
+G2  Holds for TabICLv2 (0.94 to 0.99). FAILS for GBM (0.69 to 0.94).
+G3  Holds for both: 18 to 20 seeds for TabICLv2, 16 to 19 for GBM. The informed fit has a
+    median share of 0.98 to 1.01 at 2000 rows in every family. At 500 rows its share is too
+    noisy to judge on gpd and studentt.
+G4  Holds for both: 58 and 53 generators for TabICLv2, 56 and 53 for GBM.
+G5  Holds for both: 57 for TabICLv2, 49 for GBM.
+R1  Holds for both at 0.99: 53 of 60 generators for TabICLv2 (median +5.7%), 41 for GBM
+    (+1.4%). At 0.999 the row lowers TabICLv2's raw loss in 52 of 60 (-10.0%).
+R2  Holds for both at 0.99: +0.8% and +1.2% for TabICLv2, 0.0% and +0.2% for GBM. This is a
+    median: in 12 of 60 generators the row still costs TabICLv2 over 5% under the log, and in
+    one 66%. Under the cap no generator reaches 5%.
+R3  Holds for TabICLv2 at both levels: 53 of 60 (-2.2%) and 58 of 60 (-14.2%). FAILS for GBM
+    at both (27 and 18).
+R4  Holds for TabICLv2 at 0.99: 54 of 60 (-4.7%). FAILS for GBM (25, median 0.0%). At 0.999
+    the cap is above raw for TabICLv2 in 47 of 60 (+8.2%): there raw gains from the row.
+R5  Holds, 1.021 at most.
+
+What it shows. The scale is learned from 500 rows and the shape only from many, over three
+classes of tail and over generators nobody wrote by hand. A fit that is told the family finds
+the shape in the same 2000 rows, so the rows hold it. For TabICLv2 the cost of the row at 0.99, the
+gain of the log on clean contexts and the repair by the cap hold beyond the generator of
+chapter 4. For GBM the repairs do not pay. TabPFN has not been run on these designs.

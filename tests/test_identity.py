@@ -97,7 +97,7 @@ def test_result_model_names_are_canonical_after_repair(path):
     if "model" not in d.columns:
         pytest.skip("no model column")
     got = set(tables.canonical_models(d)["model"].dropna().unique())
-    unknown = got - set(models.SUPPORTED) - KNOWN_UNRESOLVED
+    unknown = got - set(models.SUPPORTED) - KNOWN_UNRESOLVED - REFERENCES
     assert not unknown, f"unresolvable model names: {sorted(unknown)}"
 
 
@@ -105,3 +105,5 @@ def test_result_model_names_are_canonical_after_repair(path):
 # Package 8.4.0 ships v2.5 and v2.6 and the rows do not say which was loaded, so the name
 # stays unresolved until the run is repeated.
 KNOWN_UNRESOLVED = {"TabPFN-V2"}
+# The maximum likelihood reference of `tail_share.py`, which is not a model.
+REFERENCES = {"informed"}
