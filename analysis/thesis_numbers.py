@@ -33,27 +33,22 @@ def pct(v, digits=1):
 
 
 def h1():
-    # scale_of_x.csv ran at four members, so its scale pairs with shape_of_x_20.csv and not
-    # with the one-member shape; at one member the scale exists for TabPFN-V3 only.
-    sc4 = tables.scale_share_by_model(R("scale_of_x.csv")).share
-    sh4 = tables.slope_by_model(R("shape_of_x_20.csv")).share
-    sc1 = tables.scale_share_by_model(R("scale_of_x_tabpfn_reseed_nest1.csv")).share
-    sh1 = tables.slope_by_model(R("shape_of_x_nest1.csv")).share
-    claim("H1", "share of the true change tracked, TabPFN-V3, one member: scale / shape",
-          f"{sc1['TabPFN-V3']:.3f} / {sh1['TabPFN-V3']:.3f}",
-          "scale_of_x_tabpfn_reseed_nest1.csv, shape_of_x_nest1.csv")
-    for m in ("TabPFN-V3", "TabICLv2", "GBM"):
-        claim("H1", f"share of the true change tracked, {m}, four members: scale / shape",
-              f"{sc4[m]:.3f} / {sh4[m]:.3f}", "scale_of_x.csv, shape_of_x_20.csv",
-              "GBM is the control" if m == "GBM" else
-              "N_EST=4 in both files, not the package default of 8")
-    for m in ("TabICLv2", "GBM"):
-        claim("H1", f"shape share at one member, {m}", f"{sh1[m]:.3f}", "shape_of_x_nest1.csv",
-              "the scale was not run at one member")
-    s35 = tables.scale_share_by_model(R("scale_of_x_tabpfn35.csv")).share["TabPFN-v3.5"]
-    h35 = tables.slope_by_model(R("shape_of_x_tabpfn35.csv")).share["TabPFN-v3.5"]
-    claim("H1", "TabPFN-3.5, one member: scale / shape", f"{s35:.3f} / {h35:.3f}",
-          "scale_of_x_tabpfn35.csv, shape_of_x_tabpfn35.csv", "GPU")
+    # The main models at one and at eight members, from the float32 runs of 23.12.2026;
+    # GBM has no members, so its rows of the first files stand.
+    files = {("TabPFN-V3", n): f"{{}}_of_x_TabPFN-V3_nest{n}_gpu_fp32.csv" for n in (1, 8)}
+    files |= {("TabICLv2", n): f"{{}}_of_x_TabICLv2_nest{n}_gpu_fp32.csv" for n in (1, 8)}
+    files |= {("TabPFN-v3.5", 1): "{}_of_x_tabpfn35_fp32.csv",
+              ("TabPFN-v3.5", 8): "{}_of_x_tabpfn35_nest8_fp32.csv",
+              ("GBM", 0): "{}_of_x.csv"}
+    for (m, n), f in files.items():
+        sc_file, sh_file = f.format("scale"), f.format("shape").replace("shape_of_x.csv",
+                                                                       "shape_of_x_20.csv")
+        sc = tables.scale_share_by_model(R(sc_file)).share[m]
+        sh = tables.slope_by_model(R(sh_file)).share[m]
+        members = {0: "", 1: ", one member", 8: ", eight members"}[n]
+        claim("H1", f"share of the true change tracked, {m}{members}: scale / shape",
+              f"{sc:.3f} / {sh:.3f}", f"{sc_file}, {sh_file}",
+              "GBM is the control" if m == "GBM" else "GPU, float32")
     o = R("oracle_xi_of_x.csv")
     g = o[o.n == 2000]
     t = (g.true_2 - g.true_0).mean()
@@ -75,8 +70,8 @@ def h2():
           f"{int((pv[col] >= 4).sum())} / {int((pv[col] >= 10).sum())} of {len(pv)}",
           "prevalence_data.csv", "sampled contexts, not a rate of data errors")
     files = {("V3", 1): "clip_context_dose_v3_nest1.csv", ("V3", 8): "clip_context_dose_v3_nest8.csv",
-             ("3.5", 1): "clip_context_dose_tabpfn35_nest1.csv",
-             ("3.5", 8): "clip_context_dose_tabpfn35_nest8.csv"}
+             ("3.5", 1): "clip_context_dose_tabpfn35_nest1_fp32.csv",
+             ("3.5", 8): "clip_context_dose_tabpfn35_nest8_fp32.csv"}
     for (m, n), f in files.items():
         d = generator_law(R(f"h3_repair/{f}"))
         raw = d[d.variant == "raw"]
@@ -89,9 +84,8 @@ def h2():
               "expected loss under the generator's law" + (
                   f"; drawn test {pct(r['pb999'], 0)} at 0.999" if (m, n) == ("V3", 1) else ""))
     nat = R("h3_repair/clip_context_real.csv")
-    nat = pd.concat([nat, R("h3_repair/clip_context_real_tabpfn35.csv"),
+    nat = pd.concat([nat, R("h3_repair/clip_context_real_tabpfn35_fp32.csv"),
                      R("h3_repair/clip_context_real_causilo.csv"),
-                     R("h3_repair/clip_context_real_limix2.csv"),
                      R("h3_repair/clip_context_real_v25v26.csv")])
     raw = nat[(nat.arm == "raw") & (nat.bin == "4.0-inf")]
     ratio = (1 + raw.d_q99).groupby(raw.model).median()
@@ -106,7 +100,7 @@ def h2():
 
 def h3():
     nat = pd.concat([R("h3_repair/clip_context_real.csv"),
-                     R("h3_repair/clip_context_real_tabpfn35.csv")])
+                     R("h3_repair/clip_context_real_tabpfn35_fp32.csv")])
     nat = nat[nat.bin.isin(["2.0-4.0", "4.0-inf"])]
     w = nat.pivot_table(index=["model", "bin", "repeat"], columns=["arm", "clip_c"], values="pb99")
     g = (w[("clip", 200.0)] / w[("raw", 0.0)] - 1) < 0
@@ -134,7 +128,7 @@ def h3():
           f"{c.n_clipped.median():.0f} / {c.n_clipped_seg.median():.0f}", "legit_segment.csv", "")
     for f, m, label in (("legit_segment_log.csv", "TabPFN-V3", "TabPFN-V3, 1"),
                         ("legit_segment_nest8.csv", "TabPFN-V3", "TabPFN-V3, 8"),
-                        ("legit_segment_tabpfn35_nest8.csv", "TabPFN-v3.5", "TabPFN-3.5, 8"),
+                        ("legit_segment_tabpfn35_nest8_fp32.csv", "TabPFN-v3.5", "TabPFN-3.5, 8"),
                         ("legit_segment_log.csv", "TabICLv2", "TabICLv2, 1")):
         s = R(f"h3_repair/{f}")
         s = s[(s.model == m) & (s.seg_scale == 20) & (s.sd_shift_target == 1)]

@@ -33,8 +33,8 @@ ROOT = Path(__file__).resolve().parents[1]
 CONFIGS = [  # label, file, model
     ("TabPFN-3, 1", "unit_error_confirm_log.csv", "TabPFN-V3"),
     ("TabPFN-3, 8", "unit_error_confirm_nest8.csv", "TabPFN-V3"),
-    ("TabPFN-3.5, 1", "unit_error_confirm_tabpfn35_nest1.csv", "TabPFN-v3.5"),
-    ("TabPFN-3.5, 8", "unit_error_confirm_tabpfn35_nest8.csv", "TabPFN-v3.5"),
+    ("TabPFN-3.5, 1", "unit_error_confirm_tabpfn35_nest1_fp32.csv", "TabPFN-v3.5"),
+    ("TabPFN-3.5, 8", "unit_error_confirm_tabpfn35_nest8_fp32.csv", "TabPFN-v3.5"),
     ("TabICLv2, 1", "unit_error_confirm_log.csv", "TabICLv2"),
     ("GBM, 1", "unit_error_confirm_log.csv", "GBM"),
 ]

@@ -25,8 +25,8 @@ TABLE = [
     ('TabICLv2', ['TabICLv2'], 'glavni model'),
     ('GBM', ['GBM'], 'referentna metoda'),
     ('XGBoost, CatBoost', ['XGB', 'CB'], 'dopunske referentne metode'),
-    # Added 22.12.2026 and measured on the generator only, never on the real data sets.
-    ('LightGBM', ['LGBM'], 'dopunska referentna metoda; samo sintetički podaci'),
+    # Added 22.12.2026; on the real data sets since 24.12.2026.
+    ('LightGBM', ['LGBM'], 'dopunska referentna metoda'),
     ('TabPFN-2.5, TabPFN-2.6', ['TabPFN-v2.5', 'TabPFN-v2.6'], 'dopunska provera'),
     ('EXAONE-Tabular', ['EXAONE'], 'dopunska provera'),
     ('TabDPT', ['TabDPT'], 'dopunska provera'),
@@ -56,8 +56,14 @@ TREES = ('GBM', 'XGB', 'LGBM', 'CB')
 CHAPTERS = {'h1_shape_vs_scale': '4', 'h2_leverage': '5', 'h3_repair': '6'}
 
 
+# The thesis reports one member and the default eight (decision of 19.12.2026). Older files
+# at four members stay in results/ and show only for a model measured at neither.
+REPORTED = {1, 8}
+
+
 def members_of(g):
-    return sorted({int(x) for v in g.members.dropna() for x in str(v).split('/') if x})
+    n = {int(x) for v in g.members.dropna() for x in str(v).split('/') if x}
+    return sorted(n & REPORTED or n)
 
 
 def latex(data):

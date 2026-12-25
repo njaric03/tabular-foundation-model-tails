@@ -35,8 +35,8 @@ TAGS = {"causilo": "Causilo", "limix2": "LimiX-2", "tabpfn35": "TabPFN-v3.5",
 DECEMBER = ["Kumo-Tabular", "TabAbax", "Causilo-1.5", "Xiaomi-TabLDM", "TabPFN-4"]
 DOSE = {("TabPFN-V3", 1): "clip_context_dose_v3_nest1.csv",
         ("TabPFN-V3", 8): "clip_context_dose_v3_nest8.csv",
-        ("TabPFN-v3.5", 1): "clip_context_dose_tabpfn35_nest1.csv",
-        ("TabPFN-v3.5", 8): "clip_context_dose_tabpfn35_nest8.csv",
+        ("TabPFN-v3.5", 1): "clip_context_dose_tabpfn35_nest1_fp32.csv",
+        ("TabPFN-v3.5", 8): "clip_context_dose_tabpfn35_nest8_fp32.csv",
         ("Kumo-Tabular", 1): "clip_context_dose_kumo_nest1.csv",
         ("Kumo-Tabular", 8): "clip_context_dose_kumo_nest8.csv",
         ("TabAbax", 1): "clip_context_dose_tababax_nest1.csv",
@@ -44,11 +44,16 @@ DOSE = {("TabPFN-V3", 1): "clip_context_dose_v3_nest1.csv",
         ("Xiaomi-TabLDM", 1): "clip_context_dose_tabldm_nest1.csv",
         ("Xiaomi-TabLDM", 8): "clip_context_dose_tabldm_nest8.csv",
         ("TabPFN-4", 8): "clip_context_dose_tabpfn4_nest8.csv"}
-# Rows of the appendix table: the new models, then the two of September for comparison.
+# Rows of the appendix table: the new models, then Causilo 1.0 of September for comparison.
+# LimiX-2 left the thesis on 19.12.2026.
 ROWS = [("Kumo-Tabular", "Kumo-Tabular"), ("TabAbax", "TabAbax"),
         ("Causilo-1.5", "Causilo 1.5"), ("Xiaomi-TabLDM", "Xiaomi-TabLDM"),
         ("TabPFN-4", "TabPFN-4 (API)"),
-        ("LimiX-2", "LimiX-2"), ("Causilo", "Causilo 1.0")]
+        ("Causilo", "Causilo 1.0")]
+
+# Measured on MEPS before its correction of 1.10.2026 (other sd shifts than every later
+# file), so their MEPS rows are left out of the unit error.
+OLD_MEPS = ("Causilo", "LimiX-2")
 
 
 def R(name):
@@ -130,8 +135,10 @@ def natural():
 
 def unit_error():
     """A unit error on seven tables, 70 runs per model: what it costs at 0.99, what is left
-    after clip_200, and the cap against the error at 0.999, with the runs on each side."""
+    after clip_200, and the cap against the error at 0.999, with the runs on each side. The
+    models of OLD_MEPS have six tables and 60 runs."""
     u = tagged("h3_repair", "unit_error_real", ["unit_error_real.csv"])
+    u = u[~(u.model.isin(OLD_MEPS) & (u.dataset == "MEPS_2016_TOTEXP"))]
     u = u.assign(arm_c=arm_c(u))
     idx = ["model", "dataset", "repeat"]
     clean = u[(u.arm_c == "raw") & (u.factor == 1)].set_index(idx)
@@ -174,8 +181,8 @@ PAIRS = {"TabAbax": ("clip_context_dose_tababax_nest1.csv", "clip_context_dose_t
                            "clip_context_dose_tabldm_nest8.csv"),
          "TabICLv2": ("clip_context_tabicl_n2k_nest1.csv", "clip_context_tabicl_n2k_nest8.csv"),
          "TabPFN-V3": ("clip_context_dose_v3_nest1.csv", "clip_context_dose_v3_nest8.csv"),
-         "TabPFN-v3.5": ("clip_context_dose_tabpfn35_nest1.csv",
-                         "clip_context_dose_tabpfn35_nest8.csv")}
+         "TabPFN-v3.5": ("clip_context_dose_tabpfn35_nest1_fp32.csv",
+                         "clip_context_dose_tabpfn35_nest8_fp32.csv")}
 
 
 def members_gap():
@@ -243,14 +250,18 @@ def latex(t, out):
              r"Model & skala & oblik & raste & rast & ods. & raste & rast & ods."
              r" & ods. 0,99 & greška \\", r"\midrule"]
     for r in t.itertuples():
-        if r.model == "LimiX-2":
+        if r.model == "Causilo":
             lines.append(r"\addlinespace[4pt]")
         wins = "---" if pd.isna(r.pb99) else f"{pc(r.pb99)} ({r.pb99_wins})"
         lines.append(" & ".join([r.label, share(r.scale), share(r.shape),
                                  dash(r.rises_1), pc(r.rise999_1), pc(r.clip999_1, 0),
                                  dash(r.rises_8), pc(r.rise999_8), pc(r.clip999_8, 0),
-                                 wins, pc(r.err99)]) + r" \\")
-    lines += [r"\bottomrule", r"\end{tabular}"]
+                                 wins, pc(r.err99) + ("$^{a}$" if r.model in OLD_MEPS else "")])
+                     + r" \\")
+    lines += [r"\bottomrule",
+              r"\multicolumn{11}{@{}l}{\footnotesize $^{a}$ Šest skupova podataka, bez MEPS,"
+              r" koji je za ovaj model meren pre ispravke od 1.10.2026.} \\",
+              r"\end{tabular}"]
     (out / "tabela_c_modeli_2612.tex").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 

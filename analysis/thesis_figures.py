@@ -59,10 +59,10 @@ CONFIGS = [
     ('TabPFN-3, 1 član', 'unit_error_confirm_log.csv', 'legit_segment_log.csv', 'TabPFN-V3'),
     ('TabPFN-3, 8 članova', 'unit_error_confirm_nest8.csv', 'legit_segment_nest8.csv',
      'TabPFN-V3'),
-    ('TabPFN-3.5, 1 član', 'unit_error_confirm_tabpfn35_nest1.csv',
-     'legit_segment_tabpfn35_nest1.csv', 'TabPFN-v3.5'),
-    ('TabPFN-3.5, 8 članova', 'unit_error_confirm_tabpfn35_nest8.csv',
-     'legit_segment_tabpfn35_nest8.csv', 'TabPFN-v3.5'),
+    ('TabPFN-3.5, 1 član', 'unit_error_confirm_tabpfn35_nest1_fp32.csv',
+     'legit_segment_tabpfn35_nest1_fp32.csv', 'TabPFN-v3.5'),
+    ('TabPFN-3.5, 8 članova', 'unit_error_confirm_tabpfn35_nest8_fp32.csv',
+     'legit_segment_tabpfn35_nest8_fp32.csv', 'TabPFN-v3.5'),
     ('TabICLv2', 'unit_error_confirm_log.csv', 'legit_segment_log.csv', 'TabICLv2'),
     ('GBM (kontrola)', 'unit_error_confirm_log.csv', 'legit_segment_log.csv', 'GBM'),
 ]
@@ -250,18 +250,20 @@ def tails():
     save(fig, 'skala_oblik_primer', pd.DataFrame(records))
 
 
-# Part one: scale and shape pair only at the same member count. scale_of_x.csv ran at four
-# members, and at one member the scale exists for TabPFN-V3 only (the reseed file).
+# Part one: scale and shape pair only at the same member count. The main models at one and
+# at the default eight members come from the float32 runs of 23.12.2026; the tree control
+# has no members.
 H1 = ROOT / 'results/h1_shape_vs_scale'
+H1_FP32 = [('TabPFN-3', 'TabPFN-V3', '{}_of_x_TabPFN-V3_nest{}_gpu_fp32.csv'),
+           ('TabPFN-3.5', 'TabPFN-v3.5', None),
+           ('TabICLv2', 'TabICLv2', '{}_of_x_TabICLv2_nest{}_gpu_fp32.csv')]
+H1_35 = {1: '{}_of_x_tabpfn35_fp32.csv', 8: '{}_of_x_tabpfn35_nest8_fp32.csv'}
 H1_ROWS = [  # label, scale file, shape file, model, colour
-    ('TabPFN-3, 1 član', 'scale_of_x_tabpfn_reseed_nest1.csv', 'shape_of_x_nest1.csv',
-     'TabPFN-V3', ONE),
-    ('TabPFN-3, 4 člana', 'scale_of_x.csv', 'shape_of_x_20.csv', 'TabPFN-V3', EIGHT),
-    ('TabPFN-3.5, 1 član', 'scale_of_x_tabpfn35.csv', 'shape_of_x_tabpfn35.csv',
-     'TabPFN-v3.5', ONE),
-    ('TabICLv2, 4 člana', 'scale_of_x.csv', 'shape_of_x_20.csv', 'TabICLv2', EIGHT),
-    ('GBM (kontrola)', 'scale_of_x.csv', 'shape_of_x_20.csv', 'GBM', GREY),
-]
+    (f'{name}, {word}', (f or H1_35[n]).format('scale', n), (f or H1_35[n]).format('shape', n),
+     model, colour)
+    for name, model, f in H1_FP32
+    for n, word, colour in ((1, '1 član', ONE), (8, '8 članova', EIGHT))
+] + [('GBM (kontrola)', 'scale_of_x.csv', 'shape_of_x_20.csv', 'GBM', GREY)]
 
 
 def scale_shape():
@@ -287,7 +289,7 @@ def scale_shape():
     oracle = (g.oracle_r_2 - g.oracle_r_0).mean() / (g.true_2 - g.true_0).mean()
     data = pd.DataFrame(records)
     labels = [r[0] for r in H1_ROWS]
-    fig, axes = plt.subplots(1, 2, figsize=(6.5, 3.4), sharey=True, sharex=True,
+    fig, axes = plt.subplots(1, 2, figsize=(6.5, 4.2), sharey=True, sharex=True,
                              layout='constrained')
     for ax, part, title in zip(axes, ('scale', 'shape'), ('skala', 'oblik repa')):
         for i, (label, *_, colour) in enumerate(H1_ROWS):
@@ -309,7 +311,7 @@ def scale_shape():
     axes[1].scatter([oracle], [1], s=46, marker='v', color=INK, transform=top, clip_on=False,
                     zorder=5)
     key(fig, [mark('o', ONE, 'ponavljanje, 1 član'),
-              mark('s', EIGHT, 'ponavljanje, 4 člana', ms=6),
+              mark('s', EIGHT, 'ponavljanje, 8 članova', ms=6),
               mark('o', GREY, 'ponavljanje, GBM'),
               mark('|', INK, 'iz proseka svih ponavljanja', ms=11, mew=2.2),
               mark('v', INK, f'EVT orakl, 2000 redova: {oracle:.0%}')], ncol=3)
@@ -497,8 +499,8 @@ def dose(lang='sr'):
     text = DOSE_TEXT[lang]
     files = {('TabPFN-3', 1): 'clip_context_dose_v3_nest1.csv',
              ('TabPFN-3', 8): 'clip_context_dose_v3_nest8.csv',
-             ('TabPFN-3.5', 1): 'clip_context_dose_tabpfn35_nest1.csv',
-             ('TabPFN-3.5', 8): 'clip_context_dose_tabpfn35_nest8.csv'}
+             ('TabPFN-3.5', 1): 'clip_context_dose_tabpfn35_nest1_fp32.csv',
+             ('TabPFN-3.5', 8): 'clip_context_dose_tabpfn35_nest8_fp32.csv'}
     shifts = [1.0, 4.0, 20.0, 50.0]
     records = []
     for (model, n), name in files.items():
@@ -572,7 +574,8 @@ def natural():
     data = pd.concat([ratio.assign(panel='ratio'), cap.assign(panel='cap')])[
         ['panel', 'model', 'bin', 'repeat', 'value']]
     # The December models stay out of this figure of chapter 5; appendix C has them.
-    data = data[~data.model.isin(DECEMBER)]
+    # LimiX-2 left the thesis on 19.12.2026.
+    data = data[~data.model.isin([*DECEMBER, 'LimiX-2'])]
     models = [m for m in ORDER if m in set(data.model)]
     labels = [LABELS[m] + ('' if m in TFM else ' (kontrola)') for m in models]
     fig, axes = plt.subplots(1, 2, figsize=(6.8, 4.3), sharey=True, layout='constrained')
