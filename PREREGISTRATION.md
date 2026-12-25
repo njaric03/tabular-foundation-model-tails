@@ -4471,3 +4471,47 @@ lead for TabICLv2 only. The log against raw at 0.99 is reported without a predic
 is shift200 at 0.999, where the constant is within 2.7%. Half of the eight members see a
 power transform of the target, so raw here is the package's default and not an untouched
 target.
+
+## Tail shape by context size and generators drawn at random, 25.12.2026
+
+Drafted with Claude before any fit of a foundation model on these designs. The scripts were
+started once with GBM on two seeds and 400 context rows, and the informed fit on seed 7000 at
+400 and 8000 rows and on seeds 1 to 8, to see that they run; those files were deleted. Known
+when writing: every outcome above, and that in `sample_complexity.py` the shape share of
+TabICLv2 at one member grows from 0.21 at 500 rows to 0.69 at 8000 (5 seeds, GPD), and that
+on the hand-written designs of `log_scale.py` the row at a shift of 20 raises TabICLv2's raw
+loss at 0.99 in most designs and lowers it at 0.999.
+
+Two caveats of the thesis are tested here, to be dropped if the wider claim holds: "one tail
+family, at 2000 rows" for the shape, and "one hand-written generator" for the row and its
+repair. `common/designs.py` has five families of three tail classes (power laws GPD, Burr and
+Student's t, the lognormal, the Weibull) on the features of the main generator, and
+generators drawn from the seed: family, 3 to 12 features of four kinds, scale and shape as
+random functions. The share is the change of log(Q(0.99) / Q(0.9)) between the outer terciles
+of the true shape over its true value, so it assumes no family. The informed fit is maximum
+likelihood that is told the family and the links and must find the weights.
+`sh run/general_designs.sh`, TabICLv2 at one member and GBM. The rules are the same for every
+model measured later, TabPFN included. "Most" is 14 of 20 seeds or 40 of 60 generators.
+
+G1. In each of the five families the shape share at 8000 rows is above that at 500 in most seeds.
+G2. The median scale share is between 0.8 and 1.2 in every family at 500, 2000 and 8000 rows.
+G3. At 2000 rows the shape share is below the informed fit's in most seeds of every family.
+G4. On the random generators the shape share is below the scale share in most of them, at 500
+    and at 2000 rows.
+G5. On the random generators the shape share grows from 500 to 8000 rows in most of them.
+
+The row, on 60 random generators with 2000 rows; each rule is judged at 0.99, and at 0.999
+the same numbers are reported without a prediction, but for R3, which is judged at both:
+
+R1. A row at an sd shift of 50 raises the raw loss in most generators.
+R2. Under the log the median change of the loss from the row is at most 2%, at 20 and at 50.
+R3. On clean contexts the log is below raw in most generators.
+R4. Under the row at 50 the cap is below raw in most generators.
+R5. The sd shift of log(y) stays at or below 1.1 with the row at 50. This is algebra (one
+    value of n enters a variance on the log axis) and is checked, not discovered.
+
+How it is read. If G1, G2, G4 and G5 hold, the thesis can say that the scale is learned from
+few rows and the shape only from many, with no family and no context size in the claim. If G3
+fails, the deficit at 2000 rows is a matter of information and not of the model. If R1, R2 or
+R4 fails, the claim keeps "on the generator of chapter 4". A rule that holds for TabICLv2 and
+not for GBM is reported per model.
