@@ -6,8 +6,14 @@ Reads the outputs of `run/log_location.sh`; written with the predictions, before
 runs. A unit is a seed, 20 per design, xi 0.7, clean context. `constant` is the context's
 own quantile as the forecast for every row. A file that is not there yet is skipped.
 
-    python -m analysis.log_location
+`two_step`, added after the results and with no prediction, fits a boosted tree to the median
+and adds the quantile of its cross-validated residuals: the best case for a tree here, since
+it assumes the constant spread these designs have. It takes about seven minutes.
+
+    python -m analysis.log_location [two_step]
 """
+import sys
+
 import numpy as np
 import pandas as pd
 
@@ -35,19 +41,33 @@ def load(name):
                                     ignore_index=True)) if files else None
 
 
-def constant(design, n_train=2000, n_test=900):
-    """Gap of the context's own quantile, clean context: seeds by level."""
+def two_step_forecast(X, y, Xte, seed):
+    """The tree's median for the test rows, and the residuals of its out-of-fold median."""
+    from sklearn.ensemble import GradientBoostingRegressor
+    from sklearn.model_selection import KFold, cross_val_predict
+    m = GradientBoostingRegressor(loss="quantile", alpha=0.5, n_estimators=500, max_depth=3,
+                                  learning_rate=0.1, min_samples_leaf=20, subsample=0.7,
+                                  random_state=seed)
+    residuals = y - cross_val_predict(m, X, y, cv=KFold(5))
+    return m.fit(X, y).predict(Xte), residuals
+
+
+def reference(design, two_step=False, n_train=2000, n_test=900):
+    """Gap of a reference forecast, clean context, seeds by level: the context's own quantile
+    for every row, or `two_step_forecast`."""
     out = {}
     for seed in SEEDS:
         rng = np.random.default_rng(seed)           # the draws of log_scale.sample
-        lin = generator.covariates(n_train, rng, xi=XI).lin
+        train = generator.covariates(n_train, rng, xi=XI)
         U = np.clip(rng.random(n_train), 1e-9, 1 - 1e-9)
-        y = generator.location(design, lin) + metrics.gpd_quantile(U, XI)
-        loc = generator.location(design, generator.covariates(n_test, rng, xi=XI).lin)
+        y = generator.location(design, train.lin) + metrics.gpd_quantile(U, XI)
+        test = generator.covariates(n_test, rng, xi=XI)
+        loc = generator.location(design, test.lin)
+        centre, rest = two_step_forecast(train.X, y, test.X, seed) if two_step else (0.0, y)
         for t, a in LEVELS.items():
             e, o = (np.mean(metrics.gpd_expected_pinball(q - loc, 1.0, XI, a)
                             - a * metrics.gpd_cap_offset(1.0, XI))
-                    for q in (np.quantile(y, a), loc + metrics.gpd_quantile(a, XI)))
+                    for q in (centre + np.quantile(rest, a), loc + metrics.gpd_quantile(a, XI)))
             out[(seed, t)] = e / o - 1
     return pd.Series(out).unstack()
 
@@ -87,7 +107,7 @@ def rules(d, trees, const):
 
 def main():
     pd.set_option("display.width", 220)
-    const = {k: constant(k) for k in JUDGED}
+    const = {k: reference(k) for k in JUDGED}
     print("constant, median gap:", {k: {t: f"{v[t].median():.1%}" for t in LEVELS}
                                     for k, v in const.items()})
     data = {c: d for c, n in {**FOUNDATION, **TREES}.items() if (d := load(n)) is not None}
@@ -109,6 +129,13 @@ def main():
         if c in data and set(TUNED) <= set(trees):
             print(f"\n{c}")
             rules(data[c], trees, const)
+    if "two_step" in sys.argv[1:]:
+        print("\ntree on the median plus the quantile of its residuals, median gap")
+        for k in JUDGED:
+            g = reference(k, two_step=True)
+            print(f"  {k}", {t: f"{g[t].median():.1%}" for t in LEVELS}, "; TabICLv2 x1 raw below in",
+                  {t: int((wide(data["TabICLv2 x1"], t)[(k, "raw")] < g[t]).sum())
+                   for t in LEVELS} if "TabICLv2 x1" in data else {})
 
 
 if __name__ == "__main__":

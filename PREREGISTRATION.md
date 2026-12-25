@@ -4400,3 +4400,46 @@ features move the scale, and the tie on shift5 and shift20 came from designs wit
 learn. If L2 fails, chapter 6 has to say that the lead is confined to the scale. L4 holding
 is a case where the rule is right to refuse the log; L4 failing counts against the rule.
 The cells with the added row are reported without a prediction. TabPFN is not measured here.
+
+## Location designs a constant cannot win, outcome, 25.12.2026
+
+560 cells per configuration, none failed, `python -m analysis.log_location`. Median gap to
+the true quantiles, clean context; the tree column is the better of GBM and LGBM tuned
+under its best arm:
+
+```text
+                     constant   tuned tree   TabICLv2 x1: raw  log   x8: raw  log
+shift200   0.99        42.0%       14.7%              3.0%  3.7%      2.7%  3.6%
+shift1000  0.99       362.2%      146.7%              4.1%  3.9%      3.9%  3.8%
+shift1000  0.999       41.1%       43.5%              7.0%  4.8%      7.2%  4.5%
+shift200   0.999        2.7%       14.2%             10.7%  5.6%     10.7%  5.3%   not judged
+```
+
+L1  Holds in all three cells at one and at eight members, 20 of 20 seeds each.
+L2  Holds on both designs at one and at eight members, 20 of 20 seeds each.
+L3  Holds at one and at eight members, 20 of 20 seeds.
+L4  Holds at 0.99 (log below raw in 4 of 20 seeds on shift200 and 13 on shift1000, at one
+    and at eight members alike). FAILS at 0.999 on shift1000: 19 of 20 at one member and 20
+    of 20 at eight.
+L5  Holds for both trees on both designs, 20 of 20 but for GBM on shift200, 18.
+
+What it shows. The lead over trees tuned on the pinball loss is not confined to designs
+whose features move the scale: where the location matters it is larger. The tie on shift5
+and shift20 came from designs with almost nothing to learn. The log is not needed at 0.99
+there, as `transforms.choose` says, and it still helps at 0.999, against the rule.
+
+What it does not show, read after the result and with no prediction. A tree can do better
+here by another route: a boosted tree on the median plus the quantile of its out-of-fold
+residuals (`two_step`) has a gap of 2.0% at 0.99 and 0.5% at 0.999 on shift200, and
+TabICLv2 at one member on the raw target is below it in 5 and 1 of 20 seeds. On shift1000 it
+has 53.9% and 3.7%, and TabICLv2 is below it in 20 and 6 of 20. That forecast assumes the
+constant spread these designs have, so it is a best case and not a rival in general, but
+the claim is about trees fitted to the pinball loss and not about every use of a tree. At
+0.999 on shift200 every arm of TabICLv2 is above the constant in the median.
+
+With the added row, reported without a prediction: raw's gap at 0.99 goes from 3.0% to 9.0%
+on shift200 and from 4.1% to 11.7% on shift1000 at one member, about the same at eight.
+`transforms.choose` turns to the cap in 20 of 20 contexts and the cap does not help (9.7%
+and 12.3%), because 200 robust standard deviations of so broad a body lie far above any
+true quantile. The log does (4.0% and 4.8%), so on these designs the rule picks wrong
+under the row.
