@@ -4279,3 +4279,55 @@ over for TabICLv2 (-3.2% against the rule under the visible error) and not for G
 What it does not show: one member only, no TabPFN, and no unseen table of claim amounts.
 The fixed GBM of `log_scale.py` was finished with these runs and has no prediction; on both
 shift designs its gap at 0.99 is 2.6% and 2.7% under the log.
+
+## The large-extreme law on TabPFN, outcome, 25.12.2026
+
+All four files are complete, 180 cells each, no failed cell, tabpfn 9.0.0 on an RTX 2060 in
+float32. The eight-member run of TabPFN-v3.5 was stopped once for low memory after 78 cells
+and resumed.
+
+```text
+At a shift of 20000, range over the 30 contexts (3 xi, 10 seeds):
+
+                       one member            eight members
+  level             slope/D   formula/q    slope/D   formula/q
+  TabPFN-V3
+  0.5            0.964-1.016  0.982-1.006  0.999-1.005  0.998-1.006
+  0.9            1.000-1.002  0.999-1.001  1.000-1.002  0.999-1.002
+  0.99           1.000-1.001  1.000-1.001  1.000-1.001  0.999-1.001
+  0.999          1.000-1.001  1.000-1.001  1.000-1.001  1.000-1.000
+  TabPFN-v3.5
+  0.5            0.848-1.030  0.977-1.008  0.974-1.008  0.996-1.000
+  0.9            0.996-1.010  0.997-1.001  0.999-1.002  0.999-1.000
+  0.99           1.000-1.001  1.000-1.000  0.999-1.003  0.997-1.000
+  0.999          0.996-1.102  0.999-1.005  0.986-1.073  0.921-0.995
+
+Median Q(0.99) with the row over the clean one, one member, median over seeds:
+  shift            4      20     50     1000    5000    20000
+  TabPFN-V3
+  xi 0.3         0.914  0.962  0.513   5.040  24.534   97.655
+  xi 0.7         0.915  1.038  0.587   9.813  48.577  193.850
+  xi 0.9         0.961  0.630  1.060  19.674  97.769  390.513
+  TabPFN-v3.5
+  xi 0.3         0.985  0.876  0.976   1.578   7.341   28.897
+  xi 0.7         0.875  1.067  1.073   2.198  10.748   42.711
+  xi 0.9         1.045  1.349  1.304   3.674  18.234   72.674
+```
+
+P0  HOLDS for both models: the largest gap is 2.0e-7 for TabPFN-V3 and 4.5e-4 for
+    TabPFN-v3.5.
+P1  HOLDS for TabPFN-V3, 10 of 10 seeds at each xi. FAILS for TabPFN-v3.5: 10 of 10 at
+    xi 0.3, 8 of 10 at 0.7 and at 0.9, where 9 are needed. The four failing contexts are
+    two seeds at both xi: seed 8000 at the level 0.5 (slope 0.848 and 0.854) and seed 9000
+    at 0.999 (1.102 twice, against a bound of 1.1).
+P2  HOLDS for both models, 10 of 10 seeds at each xi.
+P3  FAILS for both models. The rise at 20000 holds in 10 of 10 seeds at both xi for both.
+    The fall at 50 holds in 7 of 10 seeds at xi 0.7 and 5 of 10 at 0.9 for TabPFN-V3, and
+    in 4 and 2 of 10 for TabPFN-v3.5, where 8 are needed.
+
+Eight members, exploratory. The formula gives the level within 10% in all 30 contexts for
+both models. The slope test passes in 29 of 30 contexts for TabPFN-V3 and in 21 of 30 for
+TabPFN-v3.5, where the failures are all of the correlation over the test rows and not of
+the slope. What it shows: far out, the added row moves the prediction by the formula on
+both models. What it does not show: a fall of Q(0.99) at a shift of 50 like that of
+TabICLv2, which is not a common property of the three models.
