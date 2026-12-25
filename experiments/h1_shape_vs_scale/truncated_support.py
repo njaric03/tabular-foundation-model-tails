@@ -2,7 +2,8 @@
 """Does a truncated support explain the deficit in the conditional mean?
 
 A head that cannot place mass above what the context supports should, if it is otherwise
-right, match E[Y | x, Y <= max(y_train)] rather than the true E[Y | x] = s / (1 - xi):
+right, match E[Y | x, Y <= max(y_train)] rather than the true E[Y | x], which under the
+generator's capped uniform is s / (1 - xi) less `metrics.gpd_cap_offset`:
 
     ratio_truncated ~ 1, ratio_true < 1   the deficit is the truncation
     both below 1                          truncation explains part of it
@@ -35,7 +36,7 @@ def measure(cell):
     train = generator.gpd(N_TRAIN, rng, xi=xi, clip=True)
     test = generator.gpd(N_TEST, rng, xi=xi, clip=True)
     top = float(train.y.max())
-    true_mean = test.s / (1 - xi)
+    true_mean = test.s / (1 - xi) - metrics.gpd_cap_offset(test.s, xi)
     truncated_mean = test.s * metrics.truncated_mean_std(top / test.s, xi)
     mu = models.predictive_mean(cell["model"], train.X, train.y, test.X, seed=seed,
                                 n_est=cell["n_est"])
