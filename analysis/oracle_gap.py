@@ -11,7 +11,9 @@ Both terms are under the generator's own law, whose uniform is capped
 (`dose_ensemble.generator_law`); without that correction the gaps at xi = 0.9 come out too
 small. The test scales are redrawn from the seeds and no model is fitted.
 
-    gap       every model of the dose curve, by arm, on the clean context and with a row
+    gap       every model of the dose curve, by arm, on the clean context and with a row,
+              beside a constant: the plain quantile of the context, blind to x
+    wins      the seeds of 20 in which a model is below that constant
     context   the same models and seeds at 2000 and 10000 context rows, clean
     cap       what clip_200 costs a forecast that knows the true quantiles and is cut at
               the cap of the context, on the segments of `legit_segment.py`, beside the
@@ -19,8 +21,9 @@ small. The test scales are redrawn from the seeds and no model is fitted.
     shape     what following only a share of the true change in shape costs, with Q(0.9)
               right and the shape right on average
 
-    python -m analysis.oracle_gap [gap|context|cap|shape]
+    python -m analysis.oracle_gap [gap|wins|context|cap|shape]
 """
+import itertools
 import sys
 
 import numpy as np
@@ -49,6 +52,10 @@ SEGMENT = ["legit_segment_log", "legit_segment_nest8", "legit_segment_tabpfn35_n
 SEGMENT_XI, SEGMENT_SHARE = 0.7, 0.05
 # Shares of the true change in shape the models of chapter 4 follow, and two references.
 SHAPE_SHARES = [1.0, 0.44, 0.25, 0.19, 0.0]
+
+# The contexts of the dose curve on which the constant is computed.
+CONST_XI, SHIFTS, CONST_SEEDS = (0.7, 0.9), (1.0, 20.0, 50.0), range(7000, 27000, 1000)
+N_TRAIN, N_TEST = 2000, 900
 
 _oracle: dict = {}
 
@@ -81,9 +88,39 @@ def gaps(name):
     return d
 
 
+def constant_gaps():
+    """gap99 and gap999 of the context's own quantile as the forecast for every row, on
+    the contexts of the dose curve: one row per (xi, sd shift, seed)."""
+    rows = []
+    for xi, shift, seed in itertools.product(CONST_XI, SHIFTS, CONST_SEEDS):
+        rng = np.random.default_rng(seed)
+        y = generator.gpd(N_TRAIN, rng, xi=xi, clip=True).y
+        s = generator.gpd(N_TEST, rng, xi=xi, clip=True).s
+        if shift > 1:
+            y = np.append(y, metrics.y0_for_sd_shift(y, shift))
+        gap = {f"gap{t}": expected(np.full(N_TEST, np.quantile(y, a)), s, xi, a).mean()
+               / oracle_loss(seed, N_TRAIN, N_TEST, xi, a) - 1 for t, a in LEVELS.items()}
+        rows.append(dict(xi=xi, sd_shift_target=shift, seed=seed, variant="raw", **gap))
+    return pd.DataFrame(rows)
+
+
+def wins_table():
+    """Seeds in which a model's gap is below the constant's, by level, xi and sd shift."""
+    key, rows = ["xi", "sd_shift_target", "seed"], []
+    const = constant_gaps().drop(columns="variant")
+    for config, name in DOSE.items():
+        j = gaps(name).merge(const, on=key, suffixes=("", "_const"))
+        for t in LEVELS:
+            j[f"below{t}"] = j[f"gap{t}"] < j[f"gap{t}_const"]
+        w = j.groupby(["variant", "xi", "sd_shift_target"])[[f"below{t}" for t in LEVELS]].sum()
+        rows.append(w.assign(config=config).reset_index())
+    return pd.concat(rows, ignore_index=True)
+
+
 def gap_table():
     """Median gap over the seeds: config by (level, xi, shift, arm)."""
-    rows = []
+    c = constant_gaps().groupby(["xi", "sd_shift_target", "variant"])[["gap99", "gap999"]].median()
+    rows = [c.assign(config="constant").reset_index()]
     for config, name in DOSE.items():
         m = gaps(name).groupby(["xi", "sd_shift_target", "variant"])[["gap99", "gap999"]].median()
         rows.append(m.assign(config=config).reset_index())
@@ -179,11 +216,16 @@ def main(parts):
     pd.set_option("display.width", 200)
     if "gap" in parts:
         g = gap_table()
-        g = g[g.sd_shift_target.isin([1, 20, 50])]
+        g = g[g.sd_shift_target.isin(SHIFTS)]
         for t in LEVELS:
             print(f"\n=== gap to the true quantiles at 0.{t}, %, median over seeds ===")
             show(g.pivot_table(index=["config", "variant"], columns=["xi", "sd_shift_target"],
                                values=f"gap{t}", sort=False))
+    if "wins" in parts:
+        print("\n=== seeds of 20 in which the model is below the constant ===")
+        print(wins_table().pivot_table(index=["config", "variant"], sort=False,
+                                       columns=["xi", "sd_shift_target"],
+                                       values=[f"below{t}" for t in LEVELS]).astype(int).to_string())
     if "context" in parts:
         print("\n=== 2000 against 10000 context rows, clean, xi 0.7, same seeds ===")
         c = context_table()
@@ -200,4 +242,4 @@ def main(parts):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:] or ["gap", "context", "cap", "shape"])
+    main(sys.argv[1:] or ["gap", "wins", "context", "cap", "shape"])
