@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
-"""Verdicts of rules M0 to M4 of 25.12.2026: the large-extreme law for several rows.
+"""Verdicts of rules M0 to M4 and N0 to N2 of 25.12.2026: the large-extreme law for several
+rows on TabICLv2, and on TabPFN and TabDPT.
 
-Reads the outputs of `run/large_extreme_rows.sh`. Written with the rules, before any of
+Reads the outputs of `run/large_extreme_rows.sh` and `run/large_extreme_rows_others.sh`. Written with the rules, before any of
 the runs; a file that is not there yet is skipped.
 
     python -m analysis.large_extreme_rows
@@ -36,18 +37,28 @@ def groups(d, ok):
     return bool((by >= NEED).all()), f"{int((by >= NEED).sum())} of {len(by)} groups; weakest {worst}"
 
 
-def law(name, suffix):
+MASS = {"equal": lambda k: k, "graded": lambda k: (k + 1) / 2, "signs": lambda k: k}
+
+
+def law(name, suffix, letter="M", slope=UPPER, level=TAGS):
+    """Rules 0 to 2 for one file. The letter N judges the gap as a share of D at the two
+    upper levels, and takes the levels of the other two rules from the caller."""
     d = load(name)
     if d is None:
         return
-    gap = float(d[[f"gap_{t}" for t in TAGS]].max().max())
-    verdict("M0" + suffix, gap <= 1e-2, f"largest gap {gap:.1e}")
-    fit = d[[f"fit_{t}" for t in UPPER]]
+    if letter == "M":
+        gap = float(d[[f"gap_{t}" for t in TAGS]].max().max())
+        verdict("M0" + suffix, gap <= 1e-2, f"largest gap {gap:.1e}")
+    else:
+        unit = d.apply(lambda r: MASS[r.pattern](r.rows) / (r.n_train + r.rows), axis=1)
+        gap = float(max((d[f"gap_{t}"] * unit / d[f"d_{t}"].abs()).max() for t in TAGS[2:]))
+        verdict("N0" + suffix, gap <= 0.02, f"largest gap over |D| at 0.99 and 0.999: {gap:.1e}")
+    fit = d[[f"fit_{t}" for t in slope]]
     ok = (((fit >= 0.9) & (fit <= 1.1)).all(axis=1)
-          & (d[[f"corr_{t}" for t in UPPER]] >= 0.99).all(axis=1))
-    verdict("M1" + suffix, *groups(d, ok))
-    ok = (d[[f"err_{t}" for t in TAGS]] <= 0.05).all(axis=1)
-    verdict("M2" + suffix, *groups(d, ok))
+          & (d[[f"corr_{t}" for t in slope]] >= 0.99).all(axis=1))
+    verdict(letter + "1" + suffix, *groups(d, ok))
+    ok = (d[[f"err_{t}" for t in level]] <= 0.05).all(axis=1)
+    verdict(letter + "2" + suffix, *groups(d, ok))
     cols = [f"{s}_{t}" for s in ("d", "c", "fit", "corr", "err", "err0") for t in TAGS]
     print(d.groupby(["rows", "pattern"])[cols].median().T.round(5).to_string())
     print("range over all cells:")
@@ -55,9 +66,12 @@ def law(name, suffix):
           .agg(["min", "max"]).T.round(4).to_string())
 
 
-def profile():
-    d = load("large_extreme_profile.csv")
+def profile(name="large_extreme_profile.csv", judged=True):
+    d = load(name)
     if d is None:
+        return
+    if not judged:
+        print(d.groupby("rows")[["share"] + [f"d_{t}" for t in TAGS]].median().to_string())
         return
     wide = {t: d.pivot(index="seed", columns="rows", values=f"d_{t}") for t in TAGS}
     small = pd.concat([wide[t][SMALL[t]].le(0.05).all(axis=1) for t in SMALL], axis=1).all(axis=1)
@@ -77,6 +91,13 @@ def main():
     law("large_extreme_rows_tabicl_nest1.csv", "")
     law("large_extreme_rows_tabicl_nest8.csv", "/8")
     profile()
+    # Rules N0 to N2 of 25.12.2026 on the other models.
+    for m in ("TabPFN-V3", "TabPFN-v3.5"):
+        law(f"large_extreme_rows_{m}_nest1.csv", "", "N")
+        law(f"large_extreme_rows_{m}_nest8.csv", "/8", "N")
+        profile(f"large_extreme_profile_{m}.csv", judged=False)
+    law("large_extreme_rows_tabdpt.csv", "", "N", slope=TAGS[2:], level=TAGS[2:])
+    profile("large_extreme_profile_tabdpt.csv", judged=False)
 
 
 if __name__ == "__main__":

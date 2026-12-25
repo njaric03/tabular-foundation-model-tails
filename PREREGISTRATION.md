@@ -4663,3 +4663,72 @@ proportion to the number of rows up to ten, and reaches the size of the rows onl
 their share is about five times 1 - a, so the model answers a group of extreme rows much
 more slowly than a sample quantile would. What it does not show: anything at the shifts
 that occur in data, anything on TabPFN, or that the predicted factor of three was right.
+
+## Several rows on TabPFN and TabDPT, and the cost of a shape not followed, 25.12.2026
+
+Drafted with Claude and written before any row of the files below. Two checks that the
+sections above left open.
+
+**Several rows on the other models.** `run/large_extreme_rows_others.sh`, one model per
+call, the scripts and columns of the section above. xi 0.7, ten seeds, 2000 context rows,
+dose 20000 against 5000. TabPFN-V3 and TabPFN-v3.5 on the GPU in float32: one member,
+k = 2, 5 and 20, three patterns (`large_extreme_rows_<model>_nest1.csv`, 90 cells); eight
+members, k = 5 and 20, `equal` and `signs` (`..._nest8.csv`, 40 cells). TabDPT 1.2.0 on the
+CPU, one member, k = 2, 5 and 20, `equal` and `signs` (`large_extreme_rows_tabdpt.csv`, 60
+cells). The profile of D over k = 1 to 200 equal rows is measured for each
+(`large_extreme_profile_<model>.csv`, `large_extreme_profile_tabdpt.csv`) and reported
+with no rule: M4 of TabICLv2 showed that I cannot predict it.
+
+What was seen before these rules: the one-row outcomes of all three models (sections of
+24.12 and 25.12) and the TabICLv2 outcome for several rows. Nothing of these files. No
+TabPFN run is possible in the cloud. For TabDPT one smoke cell at 300 context rows comes
+after this text is committed.
+
+N0. D is sound: the largest gap between the prediction on (0, ..., 0, 1e6 v) / 1e6 and D is
+    at most 2% of the median |D| at the levels 0.99 and 0.999, in every cell. The gap in
+    units of the mean target, as in M0, failed for TabDPT at one row because its D is a
+    hundred times larger; it is printed and not judged.
+N1. As M1: `fit` in [0.9, 1.1] and `corr` at least 0.99 at 0.9, 0.99 and 0.999, in at least
+    9 of 10 seeds in every group. For TabDPT at 0.99 and 0.999 only, as in D1.
+N2. As M2: `err` at most 0.05 at the four levels, in at least 9 of 10 seeds in every
+    group. For TabDPT at 0.99 and 0.999 only.
+
+Each rule is judged per file, eight members included (printed as N0/8 to N2/8). What I
+expect: all three hold for TabPFN-V3 at one and eight members and for TabDPT. For
+TabPFN-v3.5 N0 and N2 hold and N1 may fail on the correlation in some groups, as P1 did at
+one row by one seed; at eight members four of its members carry a power transform fitted
+on the context, and if that fit is not continuous at (0, ..., 0, v) all three fail. A
+failure is a statement about that model's smoothness at the limit, not about the
+derivation.
+
+**The cost of a shape not followed.** The claim: a forecast with the right Q(0.9) that
+follows a share phi of the change of log(Q(a) / Q(0.9)) over x pays about (1 - phi)^2 times
+the excess expected pinball loss of a forecast that follows none of it; for a power-law
+tail that excess grows about fourfold from 0.99 to 0.999. For the GPD it follows from a
+closed form (thesis notes). `analysis/cost_of_shape.py` computes Z1 and Z2 from the law of
+the five fixed designs of `common/designs.py`, with no model.
+`experiments/h1_shape_vs_scale/cost_of_shape.py`, runner `run/cost_of_shape.sh`: the five
+families, 2000 and 8000 context rows, ten seeds, 900 test rows; TabICLv2 at one member and
+GBM in the cloud (`cost_of_shape_TabICLv2_nest1.csv`, `cost_of_shape_GBM.csv`), TabPFN-V3
+and TabPFN-v3.5 at eight members on the GPU when it is free. Per cell: `shape_share` as in
+`tail_share.py`; `shape`, the excess of true Q(0.9) times the model's own Q(a) / Q(0.9);
+`none`, the excess at phi = 0; `law` = (1 - phi)^2 `none`; `actual`, the excess of the
+model's quantile as it is.
+
+What was seen before: for the GPD design the ratio to phi = 0 at phi = 0.19, 0.44 and 0.75
+(0.68, 0.34, 0.07 at 0.99 and 0.69, 0.36, 0.08 at 0.999, against 0.66, 0.31, 0.06), on
+another sample, and 3.8 from 0.99 to 0.999. The other four families and every model
+number are blind. No smoke run of the model script came before this text.
+
+Z1. In each of the five families, at 0.99 and 0.999, the excess at phi = 0.19, 0.44 and
+    0.75 over the excess at phi = 0 is within 35% of (1 - phi)^2.
+Z2. The excess at phi = 0 at 0.999 is 3 to 5 times that at 0.99 for gpd, burr and
+    studentt. The lognormal and the Weibull are reported.
+Z3. For each model, family and context size, the median over seeds of `shape` / `law` at
+    0.99 lies in [0.5, 2].
+Z4. The same at 0.999 lies in [1/3, 3], with the share measured at 0.99.
+
+`actual` is reported next to `shape` with no rule: it also holds the error of Q(0.9).
+Z3 can fail where the model's ratio Q(0.99) / Q(0.9) is noisy from row to row, since
+scatter costs and a share measured on tercile medians does not see it; that would make
+the law a lower bound for that model and not an estimate.
