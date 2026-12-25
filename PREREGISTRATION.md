@@ -4618,3 +4618,48 @@ A failure of M1 or M2 with M0 holding means G is not smooth at (0, ..., 0, v) fo
 or the remainder is not yet small at 20000. A failure of M4 says where the response to a
 group of rows is the model's own and not what the level demands; it does not touch the
 law. Nothing here is a claim about shifts that occur in data, nor about TabPFN.
+
+## The large-extreme law for several rows, outcome, 25.12.2026
+
+All three files are complete, 270, 10 and 80 cells, no failed cell, tabicl 2.1.1 on the CPU
+of a Linux machine at four threads. The one-member run was cut by a restart of the machine
+after 58 cells and resumed.
+
+```text
+At a shift of 20000 against 5000, range over all cells:
+
+                    one member, 270 cells        eight members, 10 cells
+  level              fit           err             fit           err
+  0.5            0.999-1.003   0.0004-0.0029   1.000-1.003   0.0005-0.0019
+  0.9            0.992-1.001   0.0001-0.0026   1.000-1.000   0.0003-0.0009
+  0.99           0.991-1.002   0.0000-0.0017   1.000-1.000   0.0003-0.0007
+  0.999          0.999-1.001   0.0000-0.0004   1.000-1.000   0.0001-0.0002
+  err without C, largest: 0.075, 0.053, 0.016, 0.001 by level at one member
+
+D by the number of equal added rows, median over ten seeds:
+  rows   share     0.5        0.9       0.99      0.999
+  1      0.0005   -2.2e-07   3.0e-06   1.6e-05   4.5e-04
+  2      0.0010    9.5e-07   6.0e-06   2.5e-05   8.4e-04
+  5      0.0025    2.0e-06   1.5e-05   5.1e-05   2.5e-03
+  10     0.0050    4.0e-06   4.8e-05   2.4e-04   9.0e-03
+  20     0.0099   -3.0e-05   4.0e-04   3.0e-02   1.1e-01
+  50     0.0244   -6.9e-05   5.5e-04   1.6e-01   4.0e-01
+  100    0.0476   -8.3e-05   4.7e-03   9.9e-01   1.5e+00
+  200    0.0909    1.5e-04   3.7e-01   1.0e+00   1.4e+00
+```
+
+M0  HOLDS: the largest gap is 4.5e-3.
+M1  HOLDS in 27 of 27 groups, 10 of 10 seeds in each; the smallest correlation is 0.999.
+M2  HOLDS in 27 of 27 groups, 10 of 10 seeds in each.
+M3  HOLDS: gap 5.3e-5, M1/8 and M2/8 in 10 of 10 seeds.
+M4  (a) HOLDS, 10 of 10 seeds. (b) FAILS, 0 of 10: at 0.999 D is 0.009 at ten rows, five
+    times the mass of the level, and passes 0.5 between 50 and 100 rows; at 0.99 it is 0.99
+    at 100 rows. (c) FAILS, 0 of 10: at 0.999 D is 1.53 at 100 rows and 1.35 at 200, and at
+    0.5 it is noise around zero.
+
+What it shows. Far out, the response of TabICLv2 to a group of rows is t D + C for every
+direction tried, and two kinds of fit that never see t give both terms. D grows about in
+proportion to the number of rows up to ten, and reaches the size of the rows only when
+their share is about five times 1 - a, so the model answers a group of extreme rows much
+more slowly than a sample quantile would. What it does not show: anything at the shifts
+that occur in data, anything on TabPFN, or that the predicted factor of three was right.
