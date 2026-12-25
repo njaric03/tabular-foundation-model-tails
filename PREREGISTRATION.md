@@ -4240,3 +4240,42 @@ still no better than the cap on these tables. Most of the gain sits where the bl
 were: without SAT11-HAND-runtime-regression it is -7.6% under the visible error, without
 superconduct as well -1.3%. So it is a safety device for whoever takes the log, as the
 reading rule foresaw, and no reason to take it on a target it does not suit.
+
+## The arm chosen by validation inside the context, outcome, 25.12.2026
+
+1500 contexts, 750 per model, none failed, `python -m analysis.arm_validation`. For GBM the
+end of parts 1 and 4 was run as a sixth file to fill idle cores; the cells are the same.
+Geometric mean over the 25 tables of the loss at 0.99, minus one; cv is the arm chosen by
+the validation:
+
+```text
+TabICLv2     cv/raw  cv/clip   cv/log  cv/rule   rule/raw  oracle/raw
+  clean      +0.1%     0.0%    -1.4%    +0.5%     -0.4%      -1.8%
+  visible    -7.0%    -0.9%   -13.4%    -3.0%     -4.2%      -8.8%
+  random     -6.9%    -1.0%    -8.5%    -1.7%     -5.3%      -8.3%
+GBM
+  clean      -0.2%    -0.2%    -0.8%    -1.0%     +0.8%      -1.8%
+  visible   -39.0%   -11.1%    -3.3%    -6.9%    -34.5%     -44.2%
+  random    -32.6%   -14.2%    -1.1%   -10.6%    -24.6%     -34.5%
+```
+
+V1  FAILS on the clean context, +0.07%; -7.0% and -6.9% under the errors.
+V2  Holds, -1.4% on the clean context and -13.4% under the visible error.
+V3  Holds, -3.0% under the visible error and +0.5% on the clean context.
+V4  Holds, -0.9% against always the cap.
+V5  Holds for TabICLv2, +0.2%. For GBM choosing by 0.95 is 11.9% worse under the visible
+    error.
+V6  Holds, -6.9% under the visible and -10.6% under the random error.
+
+What it shows. At 0.99, under an error, the validation is below the rule and below each
+fixed arm in the geometric mean, for both models, and takes about four fifths of the
+oracle's gain or more. For TabICLv2 its margin over always capping is 1%, and the lead over
+the rule sits mostly on house_sales and MiamiHousing2016, where the rule names the log and
+the log is wrong. On a clean context there is nothing to gain and the validation gains
+nothing. The rule keeps two things: it costs no fit, and on a clean context it is 0.5%
+better for TabICLv2. At 0.999, read without a prediction, the choice made at 0.99 carries
+over for TabICLv2 (-3.2% against the rule under the visible error) and not for GBM (+9.6%).
+
+What it does not show: one member only, no TabPFN, and no unseen table of claim amounts.
+The fixed GBM of `log_scale.py` was finished with these runs and has no prediction; on both
+shift designs its gap at 0.99 is 2.6% and 2.7% under the log.
