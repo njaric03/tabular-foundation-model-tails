@@ -26,7 +26,7 @@ ORDER = ["ten", "max", "second", "cap"]
 TIE = 0.001
 CLEAN_COST = 0.005
 # The bound chosen by `dev`; fixed before the test tables were fitted.
-CHOSEN = None
+CHOSEN = "ten"
 KEY = ["model", "dataset", "repeat", "context"]
 
 

@@ -4160,3 +4160,23 @@ V6. GBM: below the rule under the visible and the random error, because it sees 
 
 How it is read. The validation costs up to nine more fits per context. If V3 fails, the rule
 that costs nothing is at least as good and the validation has no case.
+
+## The bounded log, the bound chosen on the development tables, 25.12.2026
+
+Written after the four development files (`log_guard_dev_*.csv`) and before any fit on the
+25 test tables. `python -m analysis.log_guard dev`, geometric means over 13 tables of the
+loss against the plain log, minus one:
+
+```text
+          0.999 clean  visible   random   0.99 clean
+ten          0.00%     -8.9%    -15.8%      0.00%
+max         +4.8%      -4.9%    -15.7%     +1.4%
+second     +16.9%     -12.5%    -15.7%     +4.5%
+cap         -0.9%      -5.3%    -10.8%     -0.1%
+```
+
+By the criterion the bound is `ten`, ten times the second largest context value. The largest
+and the second largest value also cut true quantiles: they cost on the clean context. The
+gain of `ten` comes from two light tables, visualizing_soil and bank8FM, and a little from
+218_house_8L; on the insurance tables it changes nothing beyond 0.5%. B1 to B4 are read for
+`ten`; the other bounds are reported.
