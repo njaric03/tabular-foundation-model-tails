@@ -41,7 +41,10 @@ NAMES = [b + SUFFIX for b in BASES]
 
 # (xi, context size): every setting of the synthetic measurements that hold a GBM row,
 # and of the dose curve.
-SETTINGS = [(generator.XI_OF_X, 2000), (0.3, 2000), (0.7, 2000), (0.9, 2000), (0.7, 10000)]
+SETTINGS = [(generator.XI_OF_X, 2000), (0.3, 2000), (0.7, 2000), (0.9, 2000), (0.7, 10000),
+            # Designs that move the location, at LOCATION_XI (log_scale.py, 25.12.2026).
+            ("shift200", 2000), ("shift1000", 2000)]
+LOCATION_XI = 0.7
 
 # Every real table with rows of the fixed GBM quantiles. BlogFeedback and MEPS, the widest
 # external tables, are in `unit_error_real.py` only and come last.
@@ -215,6 +218,12 @@ def fold_prediction(b: str, p: dict, Xa, ya, Xb, yb) -> tuple[np.ndarray, int]:
 
 def context(xi, n_train: int):
     """The clean context one setting is tuned on, drawn as its measurements draw theirs."""
+    if xi in generator.LOCATION:
+        rng = np.random.default_rng(TUNING_SEED)
+        c = generator.covariates(n_train, rng, xi=LOCATION_XI)
+        U = np.clip(rng.random(n_train), 1e-9, 1 - 1e-9)
+        y = generator.location(xi, c.lin) + metrics.gpd_quantile(U, LOCATION_XI)
+        return generator.Data(X=c.X, y=y, s=np.ones(n_train), xi=c.xi)
     return generator.gpd(n_train, np.random.default_rng(TUNING_SEED), xi=xi,
                          clip=xi != generator.XI_OF_X)
 

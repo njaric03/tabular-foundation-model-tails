@@ -4364,3 +4364,39 @@ generator's capped law (the correction of 22.10.2026 reached the pinball only). 
 script now does the same: nothing changes beyond 0.002 at xi 0.5 and 0.7, and at xi 0.9 the
 ratio of TabPFN-V3 at one member goes from 0.344 to 0.393, of TabICLv2 from 0.556 to 0.636,
 of GBM from 0.962 to 1.100. `ratio_truncated` was right.
+
+## Location designs a constant cannot win, 25.12.2026
+
+Drafted with Claude after the corrections above and before any fit on the two designs. The
+script was started once with GBM on two seeds and 400 context rows to see that it runs; that
+file was deleted. Known when writing: every outcome above, the gaps of the constant below
+and the arm that `transforms.choose` names, none of which needs a model.
+
+Do foundation models lead tuned trees only where the features move the scale? shift5 and
+shift20 could not tell. Two more designs of `log_scale.py`, `run/log_location.sh`:
+y = 1 + A Phi(l(x)) + Z, Z ~ GPD(0.7), constant scale, A = 200 (shift200) and A = 1000
+(shift1000). The constant's median gap is 42% at 0.99 on shift200, 362% at 0.99 and 41% at
+0.999 on shift1000; at 0.999 on shift200 it is 2.7%, so that cell is reported and not
+judged. A forecast that knows the location and takes the empirical quantile of the rest is
+within 0.5% everywhere, so the 2000 rows suffice. TabICLv2 at one and eight members, GBM
+fixed and tuned, LGBM tuned; 20 seeds, 2000 context rows, clean and with one row at an sd
+shift of 20. The tuned trees are tuned on these designs, one clean context each on the raw
+target at 0.99, by the protocol of `common/tuned.py`, so they no longer carry parameters of
+another design. The large location makes the body of the target broad and nearly uniform:
+`transforms.choose` names raw in 20 of 20 clean contexts, so raw is the arm that is judged.
+
+Clean context; "below" is a lower median gap and at least 14 of 20 seeds. For TabICLv2 at
+one and at eight members, on shift200 at 0.99 and shift1000 at 0.99 and 0.999:
+
+L1. Raw is below the constant.
+L2. At 0.99 raw is below the better of GBM and LGBM tuned under its best arm.
+L3. The same at 0.999 on shift1000.
+L4. The log does not pay: it is below raw in fewer than 14 of 20 seeds.
+L5. For each tuned tree: raw is below the constant at 0.99 on both designs. If this fails
+    the tree has learned nothing and L2 says little.
+
+How it is read. If L2 holds, the lead over tuned trees is not a property of designs whose
+features move the scale, and the tie on shift5 and shift20 came from designs with nothing to
+learn. If L2 fails, chapter 6 has to say that the lead is confined to the scale. L4 holding
+is a case where the rule is right to refuse the log; L4 failing counts against the rule.
+The cells with the added row are reported without a prediction. TabPFN is not measured here.

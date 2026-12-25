@@ -28,6 +28,11 @@ XI_LO, XI_HI = 0.15, 0.90
 # Pass as `xi` for a shape that depends on x4.
 XI_OF_X = "xi(x)"
 
+# Designs whose features move the location and not the scale: y = 1 + A Phi(lin) + Z with
+# Z ~ GPD(xi). Under 5 and 20 a constant is within 1% of the true Q(0.99) and Q(0.999) in
+# expected pinball, so those two cannot rank models; 200 decides at 0.99, 1000 at both.
+LOCATION = {"shift5": 5.0, "shift20": 20.0, "shift200": 200.0, "shift1000": 1000.0}
+
 # Tail families with the same tail index xi and scale s and another body; see
 # `family_sample`. Student's t is folded, |T_nu| with nu = 1 / xi.
 FAMILIES = ("gpd", "frechet", "burr", "studentt")
@@ -84,6 +89,11 @@ def gpd(n: int, rng, *, xi, d: int = 5, w: np.ndarray | None = None,
     if clip:
         U = np.clip(U, 1e-9, 1 - 1e-9)
     return Data(X=c.X, y=c.s * gpd_quantile(U, c.xi), s=c.s, xi=c.xi)
+
+
+def location(design: str, lin: np.ndarray) -> np.ndarray:
+    """The location per row under one of LOCATION, from the linear predictor."""
+    return 1.0 + LOCATION[design] * norm.cdf(lin)
 
 
 def family_quantile(family: str, a, xi, s):

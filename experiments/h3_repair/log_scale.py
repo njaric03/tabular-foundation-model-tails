@@ -10,6 +10,8 @@ of `generator.gpd` and change how y is built from them:
     shift5     1 + 5 Phi(l(x)) + Z: the features move the location and the scale is
                constant, so on the log axis both the spread and the tail depend on x
     shift20    1 + 20 Phi(l(x)) + Z, the same with a location that dominates the body
+    shift200, shift1000   the same, added later on 25.12.2026 (`run/log_location.sh`): wide
+               enough that a constant forecast is far from the truth
     lognormal  s(x) exp(1.5 N): the log is again natural, but the tail is lighter than any
                power law, which no earlier run had
     segment    s(x) Z with a binary feature that multiplies the scale by 20 in 5% of the
@@ -24,10 +26,10 @@ over the loss of the true quantiles.
 
 `xi` is the tail index of the design, 0 for the lognormal. The tuned trees take the
 parameters of the generator's setting (0.7 for the lognormal): they were not tuned on the
-other designs.
+other designs, except shift200 and shift1000, which have their own.
 
-Predictions S0 to S7 of 25.12.2026 in PREREGISTRATION.md, verdicts from
-`analysis/log_scale.py`.
+Predictions S0 to S7 and L1 to L5 of 25.12.2026 in PREREGISTRATION.md, verdicts from
+`analysis/log_scale.py` and `analysis/log_location.py`.
 
     MODELS=GBM SEEDS=2 DESIGNS=shift5 python -u experiments/h3_repair/log_scale.py
 """
@@ -64,7 +66,9 @@ LEVELS = [0.5, 0.9, 0.99, 0.999]
 TAGS = ["50", "90", "99", "999"]
 CAP_C = 200.0
 SIGMA = 1.5
-LOCATION = {"shift5": 5.0, "shift20": 20.0}
+LOCATION = generator.LOCATION
+# Designs the tuned trees were tuned on; every other design takes the generator's.
+TUNED_DESIGNS = ("shift200", "shift1000")
 SEGMENT_SCALE, SEGMENT_SHARE = 20.0, 0.05
 TUNED_XI = 0.7
 ARMS = ["raw", "clip", "log"] + [f"log_{b}" for b in transforms.LOG_BOUNDS]
@@ -88,7 +92,7 @@ def sample(design, n, rng, xi, seg_rng):
     if design == "lognormal":
         return X, scale * np.exp(SIGMA * norm.ppf(U)), loc, scale, seg
     if design in LOCATION:
-        loc, scale = 1.0 + LOCATION[design] * norm.cdf(c.lin), np.ones(n)
+        loc, scale = generator.location(design, c.lin), np.ones(n)
     if design == "segment":
         seg = seg_rng.random(n) < SEGMENT_SHARE
         X = np.column_stack([X, seg.astype(float)])
@@ -127,7 +131,8 @@ def quantiles(cell, arm, X, y, Xte):
 
 def measure(cell):
     design, xi, seed, arm = cell["design"], cell["xi"], cell["seed"], cell["arm"]
-    tuned.use(xi=TUNED_XI if design == "lognormal" else xi, n_train=cell["n_train"])
+    tuned.use(xi=design if design in TUNED_DESIGNS else TUNED_XI if design == "lognormal" else xi,
+              n_train=cell["n_train"])
     rng, seg_rng = np.random.default_rng(seed), np.random.default_rng([seed, 1])
     X, y, *_ = sample(design, cell["n_train"], rng, xi, seg_rng)
     Xte, _, loc, scale, seg = sample(design, cell["n_test"], rng, xi, seg_rng)
