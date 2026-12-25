@@ -1,7 +1,7 @@
 #!/bin/sh
 # Designs whose features move the location far enough that a constant forecast is wrong
 # (25.12.2026): log_scale.py on shift200 and shift1000, one model per call, each with its
-# own output (rule 1). Predictions L1 to L5 are in PREREGISTRATION.md, verdicts from
+# own output (rule 1). Predictions L1 to L5 and N1 to N6 are in PREREGISTRATION.md, verdicts from
 # `python -m analysis.log_location`. The tuned trees need tune_trees.py to have run.
 #
 #     sh run/log_location.sh MODEL N        CPU, one or eight members; trees take N = 1

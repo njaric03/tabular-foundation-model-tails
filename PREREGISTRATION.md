@@ -4443,3 +4443,31 @@ on shift200 and from 4.1% to 11.7% on shift1000 at one member, about the same at
 and 12.3%), because 200 robust standard deviations of so broad a body lie far above any
 true quantile. The log does (4.0% and 4.8%), so on these designs the rule picks wrong
 under the row.
+
+## Location designs a constant cannot win, predictions for TabPFN-V3 at eight members, 25.12.2026
+
+Drafted with Claude after the outcome above and before any fit of a TabPFN model on
+shift200 or shift1000. The section of the predictions said that TabPFN is not measured
+there; this adds one configuration, TabPFN-V3 at eight members on the GPU in float32,
+`run/log_location.sh TabPFN-V3 8 gpu`. The designs, seeds, contexts and trees stay the same.
+Known when writing: everything about TabICLv2 and the trees above, and TabPFN-V3 on the
+multiplicative generator, where its raw gap at eight members (8.7% and 19.1%) is about twice
+that of TabICLv2 at 0.99 and level with it at 0.999.
+
+"Below" is again a lower median gap and at least 14 of 20 seeds, on the clean context unless
+said, on shift200 at 0.99 and shift1000 at 0.99 and 0.999:
+
+N1. Raw is below the constant in all three cells.
+N2. At 0.99 raw is below the better of GBM and LGBM tuned under its best arm, on both designs.
+N3. The same at 0.999 on shift1000.
+N4. At 0.999 on shift1000 the log is below raw, as it was for TabICLv2 against L4.
+N5. At 0.99 raw of TabICLv2 at eight members is below raw of TabPFN-V3, on both designs.
+N6. With the added row the log is below clip_200 at 0.99 on both designs, so the arm that
+    `transforms.choose` names there is wrong for this model too.
+
+How it is read. N1 to N3 decide whether the lead over trees fitted to the pinball loss off
+the scale designs is a property of one model or of two. If one fails, chapter 6 states that
+lead for TabICLv2 only. The log against raw at 0.99 is reported without a prediction, and so
+is shift200 at 0.999, where the constant is within 2.7%. Half of the eight members see a
+power transform of the target, so raw here is the package's default and not an untouched
+target.

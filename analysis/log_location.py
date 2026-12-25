@@ -1,10 +1,11 @@
 # -*- coding: utf-8 -*-
-"""Verdicts of predictions L1 to L5 of 25.12.2026: designs whose features move the location
+"""Verdicts of predictions L1 to L5 and N1 to N6 of 25.12.2026: designs whose features move the location
 far enough that a constant forecast is wrong.
 
 Reads the outputs of `run/log_location.sh`; written with the predictions, before any of its
 runs. A unit is a seed, 20 per design, xi 0.7, clean context. `constant` is the context's
-own quantile as the forecast for every row. A file that is not there yet is skipped.
+own quantile as the forecast for every row. A file that is not there yet is skipped. N1 to
+N6 are for TabPFN-V3 at eight members alone and were written after the outcome of L1 to L5.
 
 `two_step`, added after the results and with no prediction, fits a boosted tree to the median
 and adds the quantile of its cross-validated residuals: the best case for a tree here, since
@@ -72,9 +73,9 @@ def reference(design, two_step=False, n_train=2000, n_test=900):
     return pd.Series(out).unstack()
 
 
-def wide(d, t):
-    """Seeds by (design, arm), the gap at level t on the clean context."""
-    d = d[d.sd_shift_target == 1]
+def wide(d, t, shift=1):
+    """Seeds by (design, arm), the gap at level t, on the clean context by default."""
+    d = d[d.sd_shift_target == shift]
     return d.pivot_table(index="seed", columns=["design", "arm"], values=f"gap{t}")
 
 
@@ -105,6 +106,25 @@ def rules(d, trees, const):
                                       f"({log.median():.1%} against {raw.median():.1%})")
 
 
+def rules_tabpfn(d, icl, trees, const):
+    """N1 to N6; `icl` is TabICLv2 at eight members."""
+    for design, levels in JUDGED.items():
+        for t in levels:
+            w, where = wide(d, t), f"{design} at 0.{t}"
+            raw, log = w[(design, "raw")], w[(design, "log")]
+            against("N1", raw, const[design][t], f"{where}, raw against the constant")
+            name, arm, tree = best_tree(trees, design, t)
+            against("N2" if t == "99" else "N3", raw, tree, f"{where}, raw against {name} {arm}")
+            if t == "999":
+                against("N4", log, raw, f"{where}, log against raw")
+            else:
+                against("N5", wide(icl, t)[(design, "raw")], raw, f"{where}, TabICLv2 x8 raw "
+                                                                  "against TabPFN-V3 x8 raw")
+                row = wide(d, t, shift=20)
+                against("N6", row[(design, "log")], row[(design, "clip")],
+                        f"{where} with the row, log against the cap")
+
+
 def main():
     pd.set_option("display.width", 220)
     const = {k: reference(k) for k in JUDGED}
@@ -128,7 +148,10 @@ def main():
     for c in FOUNDATION:
         if c in data and set(TUNED) <= set(trees):
             print(f"\n{c}")
-            rules(data[c], trees, const)
+            if c == "TabPFN-V3 x8":
+                rules_tabpfn(data[c], data["TabICLv2 x8"], trees, const)
+            else:
+                rules(data[c], trees, const)
     if "two_step" in sys.argv[1:]:
         print("\ntree on the median plus the quantile of its residuals, median gap")
         for k in JUDGED:
