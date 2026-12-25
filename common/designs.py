@@ -119,8 +119,8 @@ class RandomGenerator:
         for i in range(int(rng.integers(1, 4))):
             # The first term is on a feature that is not binary, so the sum has terciles.
             j = int(rng.choice(usable if i == 0 else self.d))
-            out.append((str(rng.choice(["linear", "sine", "abs", "product"])), j,
-                        int(rng.integers(self.d)), float(rng.choice([-1, 1]) * rng.uniform(0.5, 1))))
+            kind, k = str(rng.choice(["linear", "sine", "abs", "product"])), int(rng.integers(self.d))
+            out.append((kind, j, k, float(rng.choice([-1, 1]) * rng.uniform(0.5, 1))))
         return out
 
     def _visible(self, e):
