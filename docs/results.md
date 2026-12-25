@@ -47,7 +47,7 @@ Four models that entered TabArena by November 2026 were measured on 6 and 7 Dece
 supplementary checks, with no prediction recorded (`analysis/models_2026_12.py`). TabPFN-4,
 reachable only through its vendor's API, is more sensitive at the 99.9th percentile than
 its predecessors at the same default of eight members: the added row raises its expected
-loss there in 40 of 40 tasks, by a median 46%, against 7% for TabPFN-3 and 9% for
+loss there in all 20 seeds at both tail indices, by a median 46%, against 7% for TabPFN-3 and 9% for
 TabPFN-3.5, and capping takes 32% back. For Kumo-Tabular and TabAbax the row costs
 nothing at the 99.9th percentile in expectation, so capping only costs there (2 to 7%),
 yet a row of that size moves their predicted 99th percentile near its own features by -13%
@@ -56,8 +56,8 @@ samples above capping lowered the 99th-percentile loss in 6 of 10 for Kumo-Tabul
 TabAbax and 8 for Causilo 1.5. Xiaomi-TabLDM, on TabArena since September and missed in
 that pass, went through the same measurements on 17 and 18 December, on the GPU in float32
 (its bfloat16 default moved the 99.9th percentile by up to 37% against the CPU). It
-behaves as Kumo-Tabular does: the row raises its 0.999 loss in 20 of 40 tasks at one
-member and 16 at eight, by a median of about zero, and capping on the insurance samples
+behaves as Kumo-Tabular does: the row raises its 0.999 loss in 10 of 20 seeds at one
+member and at eight (mean over the two tail indices), by a median of about zero, and capping on the insurance samples
 lowered the 99th-percentile loss in 9 of 10.
 
 ![Effect of one extreme context target for the models added in December](../figures/dose_new_models.png)

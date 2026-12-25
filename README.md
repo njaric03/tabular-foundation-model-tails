@@ -23,7 +23,7 @@ and limitation, is in [docs/results.md](docs/results.md).
 - **A cap conditioned on the model's own scale spares a legitimate segment** in 19 of 20
   seeds for TabPFN-3, while still lowering the added error row in every seed.
 - **Models from late 2026 differ.** TabPFN-4 is more sensitive at the 99.9th percentile
-  (median +46% in 40 of 40 tasks); for Kumo-Tabular, TabAbax and Xiaomi-TabLDM the row
+  (median +46%, in all 20 seeds at both tail indices); for Kumo-Tabular, TabAbax and Xiaomi-TabLDM the row
   costs about nothing there in expectation.
 
 ![Effect of one extreme context target by model and ensemble size](figures/dose_by_configuration.png)

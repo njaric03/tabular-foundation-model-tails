@@ -12,7 +12,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from analysis.dose_ensemble import generator_law
+from analysis.dose_ensemble import by_seed, generator_law
 from analysis.h3_table import rows as h3_rows
 from common import paths, tables
 
@@ -75,13 +75,15 @@ def h2():
     for (m, n), f in files.items():
         d = generator_law(R(f"h3_repair/{f}"))
         raw = d[d.variant == "raw"]
-        r = {}
+        r, up = {}, {}
         for col in ("epb99", "epb999", "pb999"):
             w = raw.pivot_table(index=["xi", "seed"], columns="sd_shift_target", values=col)
             r[col] = (w[50.0] / w[1.0] - 1).median()
+            up[col] = by_seed(w[50.0] / w[1.0] - 1)
         claim("H2", f"one added row, sd shift 50, TabPFN-{m} at {n} member(s): rise at 0.99 / 0.999",
               f"{pct(r['epb99'])} / {pct(r['epb999'])}", f"h3_repair/{f}",
-              "expected loss under the generator's law" + (
+              f"expected loss under the generator's law; seeds that rise {up['epb99']} and "
+              f"{up['epb999']}" + (
                   f"; drawn test {pct(r['pb999'], 0)} at 0.999" if (m, n) == ("V3", 1) else ""))
     nat = R("h3_repair/clip_context_real.csv")
     nat = pd.concat([nat, R("h3_repair/clip_context_real_tabpfn35_fp32.csv"),

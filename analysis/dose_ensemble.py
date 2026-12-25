@@ -4,7 +4,9 @@ and eight members for TabPFN-V3 and TabPFN-3.5, on the expected pinball.
 
 Reads the four outputs of `run/dose_ensemble.sh`. Written with the predictions in
 PREREGISTRATION.md, before any of the runs; a file that is not there yet is skipped.
-A task is one (xi, seed) pair, 40 in all.
+A task is one (xi, seed) pair, 40 in all. The two xi of a seed share their covariates and
+uniforms, so the independent units are the 20 seeds (rule 6, correction of 25.12.2026): the
+verdicts keep the 40 tasks they were predicted on, and `by_seed` counts the seeds.
 
     python -m analysis.dose_ensemble
 """
@@ -69,6 +71,12 @@ def rise(w, shift):
     return w[(shift, "raw")] / w[(1.0, "raw")] - 1
 
 
+def by_seed(r):
+    """Seeds in which the mean over xi of the per-task change `r` is above zero."""
+    m = r.groupby(level="seed").mean()
+    return f"{int((m > 0).sum())}/{len(m)}"
+
+
 def arm(w, shift, a, b):
     return w[(shift, a)] / w[(shift, b)] - 1
 
@@ -120,7 +128,9 @@ def main():
                                                 for s in (4.0, 20.0, 50.0)))
         r = arm(wide(g, "epb99"), 50.0, "clip", "raw")
         print(f"  {k[0]:8s} x{k[1]}  " + "   ".join(cells)
-              + f"   clip_200 at 0.99, shift 50: {r.median():+.1%}")
+              + f"   clip_200 at 0.99, shift 50: {r.median():+.1%}"
+              + "   seeds raw rises at 50: "
+              + " and ".join(by_seed(rise(wide(g, c), 50.0)) for c in ("epb99", "epb999")))
 
 
 if __name__ == "__main__":
