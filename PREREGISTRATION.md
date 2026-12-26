@@ -4831,3 +4831,62 @@ R5  Holds, 1.021 at most.
 
 What it shows. Eight members change none of the verdicts of one member, and no median share
 moves by more than 0.05. TabPFN has not been run on these designs.
+
+## The whole response curve on TabPFN, outcome, 26.12.2026
+
+All four files are complete, 360 cells each, no failed cell, tabpfn 9.0.0 on an RTX 2060 in
+float32.
+
+PC1 FAILS for both models. The minimum of Q(0.99) is at a shift of 50 at xi 0.5 and of 35 at
+    xi 0.8 for TabPFN-V3, below the range of 200 to 2000. For TabPFN-v3.5 it is at 200 at
+    both xi, inside the range, but the curve turns three times at xi 0.5 and twice at 0.8.
+    TabPFN-V3 also turns three times at xi 0.5.
+PC2 HOLDS for TabPFN-V3: 10 of 10 seeds at xi 0.5 and 8 of 10 at 0.8. Not read for
+    TabPFN-v3.5, because P1 failed for it; the count itself is 10 and 10 of 10.
+
+Without a verdict: measured over predicted return shift has a median of 1.061 and 1.005 at
+one member and of 0.818 and 0.059 at eight, for TabPFN-V3 and TabPFN-v3.5. C4 would fail at
+eight members for both (9 and 4 of 10; 5 and 0 of 10). What it shows: at one member the
+line gives the shift at which the harm changes sign. What it does not show: a single dip
+between 200 and 2000 as on TabICLv2, or that the return shift is predicted at eight members.
+
+## The rule that picks the arm, on TabPFN and at eight members, outcome, 26.12.2026
+
+All five configurations are complete on all 25 tables, 2250 rows each, no failed cell and no
+table left out. The contexts are those of the CPU runs of TabICLv2: sizes, draw seeds, rows
+and sd shifts are identical.
+
+```text
+Geometric mean over 25 tables of the ratio of mean pinball at 0.99, minus one, in %:
+
+                       clip/raw                log/raw               rule/raw
+                 clean visible random   clean visible random   clean visible random
+  TabPFN-V3 x1     0.0   -8.8   -9.2      2.2    53.1   17.2     0.8    33.3    5.2
+  TabPFN-V3 x8     0.0   -8.5   -7.8     49.8   834.0  248.8    48.2   366.8   76.4
+  TabPFN-v3.5 x1   0.0  -27.4  -25.8      2.6    60.3   37.1     1.7     0.3   -2.1
+  TabPFN-v3.5 x8   0.0  -17.4  -16.2      2.6   148.6   62.7     2.3    71.2   35.7
+  TabICLv2 x8      0.0   -6.1   -5.8      0.9     3.5    1.0    -0.7    -4.8   -5.8
+```
+
+F1  Holds in four of four TabPFN configurations.
+F2  FAILS in four of four. On the clean context only TabPFN-V3 at one member is within 1%;
+    under the visible error the rule is above raw everywhere.
+F3  Holds in four of four: the rule is 38% to 410% above always capping.
+F4  Holds at one member for both models, FAILS at eight for both: there the worst table is
+    one on which the rule takes the log itself.
+F5  FAILS: the visible row costs TabPFN-v3.5 at eight members 30.4% and TabPFN-V3 at one
+    13.8%.
+I1  Holds: rule over log -1.6% clean and -8.0% visible, rule over cap +1.5% visible.
+
+What it shows. The log is not a safe arm for TabPFN on unseen tables, and the rule does not
+protect against it, because it names the log on some of the tables where it fails. The cap
+costs nothing on the clean context and lowers the loss under either error in all five
+configurations.
+
+Read after the result, with no prediction. The large means come from few cells: the log has
+more than ten times raw's loss in 9, 13, 10 and 6 of 750 cells of the four TabPFN
+configurations and in 3 for TabICLv2, and the rule names the log in 8, 9, 3 and 5 of them.
+The largest ratio is 3.7e14, on house_sales for TabPFN-V3 at eight members. In the median
+cell the log is within 3% of raw everywhere. That is what an error on the log axis brought
+back through exp would do, the case `transforms.log_bound` was written for; the bounded log
+was not measured here, and the cause was not tested.
