@@ -73,7 +73,9 @@ ENV_KNOBS = ["MODELS", "MODEL", "SEEDS", "N_EST", "XI", "DOSES", "DOSE_MODE",
              # TabICL's device and precision; CPU and the package default when unset, 23.12.2026
              "TABICL_DEVICE", "TABICL_PRECISION",
              # the designs of log_scale.py and the folds of arm_validation.py, 25.12.2026
-             "DESIGNS", "FOLDS"]
+             "DESIGNS", "FOLDS",
+             # the added rows' count and sizes in large_extreme_rows.py, 25.12.2026
+             "ROWS", "PATTERNS"]
 
 COLUMNS = (["utc", "output", "script", "git_sha", "git_dirty", "python",
             "platform", "venv"]
