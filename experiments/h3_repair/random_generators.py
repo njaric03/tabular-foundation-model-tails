@@ -53,6 +53,10 @@ KEY = ["model", "sd_shift_target", "arm", "seed", "n_est", "n_train", "n_test",
        "y_transforms"]
 
 
+# The last raw fit. A cap that touches nothing leaves the same target and the same fit.
+_raw: dict = {}
+
+
 def measure(cell):
     seed = cell["seed"]
     g = designs.RandomGenerator(seed)
@@ -65,8 +69,15 @@ def measure(cell):
             raise RuntimeError(f"sd shift {cell['sd_shift_target']} unreachable on this seed")
         X, y = leverage.add_row(X, y, y0)
     y_fit, back, _ = transforms.transform(cell["arm"], CAP_C, y)
-    q = back(models.quantiles(cell["model"], X, y_fit, test.X, seed=seed, levels=LEVELS,
-                              n_est=cell["n_est"]))
+    k = tuple(cell[c] for c in KEY if c != "arm")
+    if cell["arm"] == "clip" and k in _raw and np.array_equal(y_fit, y):
+        q = _raw[k]
+    else:
+        q = back(models.quantiles(cell["model"], X, y_fit, test.X, seed=seed, levels=LEVELS,
+                                  n_est=cell["n_est"]))
+    if cell["arm"] == "raw":
+        _raw.clear()
+        _raw[k] = q
     r = dict(family=g.family, d=g.d, sd_shift=float(metrics.sd_shift(y)),
              fit_shift=float(metrics.sd_shift(y_fit)))
     loss = designs.ExpectedPinball(test)

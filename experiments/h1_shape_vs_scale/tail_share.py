@@ -27,6 +27,7 @@ quiet.silence()
 
 INFORMED = "informed"
 DESIGNS = env.names("DESIGNS", "fixed,random")
+FAMILIES = env.names("FAMILIES", ",".join(designs.FAMILIES))     # of the fixed designs
 MODELS = [INFORMED] if env.text("MODELS", "TabICLv2") == INFORMED else env.models("TabICLv2")
 N_GRID = env.integers("N_GRID", [500, 2000, 8000])
 SEEDS = env.seeds(env.integer("SEEDS", 20))
@@ -34,6 +35,8 @@ N_TEST = env.integer("N_TEST", 900)
 N_EST = env.integer("N_EST", 1)
 OUTPUT = env.text("OUTPUT", "tail_share.csv")
 LEVELS = [0.5, 0.9, 0.99]
+if set(FAMILIES) - set(designs.FAMILIES):
+    raise ValueError(f"unknown family in FAMILIES: {FAMILIES}")
 if set(DESIGNS) - {"fixed", "random"}:
     raise ValueError(f"unknown design in DESIGNS: {DESIGNS}")
 
@@ -96,7 +99,7 @@ def main():
     cells = [dict(design=d, family=f, n_train=n, model=m, seed=s, n_est=N_EST, n_test=N_TEST,
                   y_transforms=models.TABPFN_Y)
              for m in MODELS for d in DESIGNS for n in N_GRID for s in SEEDS
-             for f in (designs.FAMILIES if d == "fixed" else [designs.RandomGenerator(s).family])]
+             for f in (FAMILIES if d == "fixed" else [designs.RandomGenerator(s).family])]
     seconds = runner.run(OUTPUT, COLUMNS, KEY, cells, measure,
                          show=lambda r: f"shape {r['shape_share']:6.0%}  "
                                         f"scale {r['scale_share']:6.0%}")

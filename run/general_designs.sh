@@ -9,7 +9,7 @@
 #     sh run/general_designs.sh informed       the reference fit, a few minutes
 #
 # STEPS picks from: fixed random row. All three by default. N_GRID=... PART=_p1 runs a part of
-# the context sizes into its own file.
+# the context sizes into its own file, and so do FAMILIES=... (fixed) and SD_SHIFTS=... (row).
 set -x
 export OMP_NUM_THREADS=${THREADS:-1} MKL_NUM_THREADS=${THREADS:-1}
 PY=${PY:-.venvs/tfm/Scripts/python.exe}
@@ -32,7 +32,8 @@ for step in ${STEPS:-fixed random row}; do
   random) DESIGNS=random SEEDS=60 N_GRID=${N_GRID:-500,2000,8000} \
     OUTPUT=tail_share_${OUT}_random${PART}.csv \
     $PY -u experiments/h1_shape_vs_scale/tail_share.py ;;
-  row) SD_SHIFTS=1,20,50 SEEDS=60 N_TRAIN=2000 OUTPUT=random_generators_$OUT.csv \
+  row) SD_SHIFTS=${SD_SHIFTS:-1,20,50} SEEDS=60 N_TRAIN=2000 \
+    OUTPUT=random_generators_${OUT}${PART}.csv \
     $PY -u experiments/h3_repair/random_generators.py ;;
   esac
 done
