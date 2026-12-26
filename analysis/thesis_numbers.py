@@ -13,7 +13,7 @@ import numpy as np
 import pandas as pd
 
 from analysis.dose_ensemble import by_seed, generator_law
-from analysis.h3_table import error_cost
+from analysis.h3_table import error_cost, regime
 from analysis.h3_table import rows as h3_rows
 from analysis.nest8_2212 import parts, rise
 from common import paths, tables
@@ -172,6 +172,15 @@ def h3():
                   "; ".join(f"{t} {pct(x.median())} ({int((x < 0).sum())}/20)" for t, x in g),
                   pattern, "in brackets the repeats where the log is lower; about one expected "
                   "exceedance per repeat")
+        for cx in ("random", "visible"):
+            out = []
+            for t, g in w.groupby(level="dataset"):
+                m = g.mean()
+                kind, p = regime(*(m[(c, "log")] - m[(c, "raw")] for c in ("clean", cx)))
+                out.append(f"{t} {kind}" + ("" if np.isnan(p) else f" {p:.2f}"))
+            claim("H3", f"log against raw at 0.999, TabICLv2 at {n} member(s): share of contexts "
+                  f"with a {cx} error at which the log pays", "; ".join(out), pattern,
+                  "mean loss, the rule of the p* table; read after the outcome")
         d = generator_law(R(f"h3_repair/clip_context_dose_tabicl_nest{n}.csv"))
         w = d.pivot_table(index=["xi", "seed"], columns=["sd_shift_target", "variant"],
                           values="epb999")
