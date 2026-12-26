@@ -4795,3 +4795,39 @@ at 0.99 does not carry to 0.999 (the slope of the model's log ratio on the true 
 (1 - phi)^2 `none` is a floor for the cost of the shape, and the numbers of direction 3
 of this morning (0.95% and 3.85% at a share of 0.44) are that floor and not TabICLv2's
 cost. What it does not show: anything on TabPFN.
+
+## Tail shape by context size and generators drawn at random, TabICLv2 at eight members, 26.12.2026
+
+`sh run/general_designs.sh TabICLv2 8`, in parts, the CPU, one thread per process. The rules
+are those of 25.12, which were written for every model measured later. 480 share cells and 540
+cells with the row. Seed 37000 is left out of G4 and G5 and counted against them, as before.
+
+Median share of the true change, by context rows:
+
+```text
+                          shape             scale
+                    500  2000  8000   500  2000  8000
+gpd                0.15  0.49  0.73  0.94  0.98  0.98
+burr               0.30  0.65  0.80  0.95  0.96  0.98
+studentt           0.21  0.55  0.78  0.96  0.98  0.97
+lognormal          0.36  0.76  0.89  0.96  0.98  0.98
+weibull            0.44  0.84  0.89  0.96  0.98  0.99
+random generators  0.15  0.40  0.56  0.87  0.92  0.96
+```
+
+G1  Holds, 18 to 20 of 20 seeds in every family.
+G2  Holds, 0.94 to 0.99.
+G3  Holds, 19 or 20 seeds in every family.
+G4  Holds: 58 and 52 of 60 generators at 500 and 2000 rows.
+G5  Holds: 57 of 60.
+R1  Holds at 0.99: 51 of 60 (median +5.2%). At 0.999 the row lowers the raw loss in 53 of 60
+    (-10.8%).
+R2  Holds at 0.99: +0.6% at 20 and +0.9% at 50. This is a median: in 9 of 60 generators the
+    row at 50 still costs over 5% under the log, and in one 42%. Under the cap no generator
+    reaches 5%.
+R3  Holds at both levels: 54 of 60 (-2.2%) and 59 of 60 (-14.1%).
+R4  Holds at 0.99: 54 of 60 (-4.5%). At 0.999 the cap is above raw in 50 of 60 (+8.6%).
+R5  Holds, 1.021 at most.
+
+What it shows. Eight members change none of the verdicts of one member, and no median share
+moves by more than 0.05. TabPFN has not been run on these designs.
