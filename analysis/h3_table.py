@@ -18,7 +18,8 @@ hide it. Writes thesis/figures/tabela_6_4.csv, and for \\input the bodies of the
 benefit table of chapter 6 (tabela_6_4.tex, one row per configuration and repair,
 summarised over the five tables), of the break-even table beside it (tabela_prag.tex)
 and of the three tables of appendix C, one per repair and one row per table
-(tabela_c_h3_<arm>.tex), none tracked.
+(tabela_c_h3_<arm>.tex), none tracked. tabela_cena_greske.tex is what the error itself
+costs the untreated model, the visible and the random row against the clean context.
 
     python -m analysis.h3_table
 """
@@ -39,6 +40,9 @@ CONFIGS = [  # label, file, model
     ("GBM, 1", "unit_error_confirm_log.csv", "GBM"),
 ]
 CCLIP = "unit_error_confirm_cclip.csv"
+# The cost of the error needs no repair arm, so TabICLv2 joins at eight members.
+COST = CONFIGS[:5] + [
+    ("TabICLv2, 8", "unit_error_confirm_nest8_TabICLv2_*.csv", "TabICLv2")] + CONFIGS[5:]
 
 
 def regime(d0, d1):
@@ -99,9 +103,25 @@ def rows():
     return pd.DataFrame(out)
 
 
+def error_cost(level="pb99"):
+    """Raw's median relative rise over its own clean context, per configuration, table and
+    context (the visible or the random row times 100)."""
+    out = []
+    for label, pattern, model in COST:
+        files = sorted(paths.result("h3_repair").glob(pattern))
+        d = tables.ok_rows(pd.concat([pd.read_csv(f) for f in files]))
+        d = d[(d.model == model) & (d.arm == "raw")]
+        w = d.pivot_table(index=["dataset", "repeat"], columns="context", values=level)
+        for cx in ("visible", "random"):
+            rise = (w[cx] / w["clean"] - 1).groupby(level="dataset").median()
+            out += [dict(config=label, context=cx, table=t, rise=v) for t, v in rise.items()]
+    return pd.DataFrame(out)
+
+
 LABELS = {"TabPFN-3, 1": "TabPFN-3, 1 član", "TabPFN-3, 8": "TabPFN-3, 8 članova",
           "TabPFN-3.5, 1": "TabPFN-3.5, 1 član", "TabPFN-3.5, 8": "TabPFN-3.5, 8 članova",
-          "TabICLv2, 1": "TabICLv2, 1 član", "GBM, 1": "GBM (kontrola)"}
+          "TabICLv2, 1": "TabICLv2, 1 član",
+          "TabICLv2, 8": "TabICLv2, 8 članova", "GBM, 1": "GBM (kontrola)"}
 ARMS = {"clip": "odsecanje", "log": "logaritam", "cclip": "uslovno odsecanje"}
 PAYS = ["always", "positive", "above", "never", "none"]
 
@@ -187,12 +207,31 @@ def latex(t, out):
     (out / "tabela_prag.tex").write_text("\n".join(pays) + "\n", encoding="utf-8")
 
 
+def latex_cost(c, out):
+    """What the error costs with no repair: one row per configuration, the visible row on
+    each table and its median, and the median under the random row."""
+    w = c.pivot_table(index="config", columns=["context", "table"], values="rise")
+    names = list(w["visible"].columns)
+    body = [r"\begin{tabular}{@{}l " + "r " * (len(names) + 2) + "@{}}", r"\toprule",
+            f"& \\multicolumn{{{len(names) + 1}}}{{c}}{{Uticajan red}} & Nasumičan \\\\",
+            f"\\cmidrule(lr){{2-{len(names) + 2}}}\\cmidrule(l){{{len(names) + 3}-{len(names) + 3}}}",
+            " & ".join(["Konfiguracija", *names, "medijana", "medijana"]) + r" \\",
+            r"\midrule"]
+    for label, _, _ in COST:
+        v = w.loc[label]
+        body.append(" & ".join([LABELS[label], *(pc(v[("visible", n)]) for n in names),
+                                pc(v["visible"].median()), pc(v["random"].median())]) + r" \\")
+    body += [r"\bottomrule", r"\end{tabular}"]
+    (out / "tabela_cena_greske.tex").write_text("\n".join(body) + "\n", encoding="utf-8")
+
+
 def main():
     t = rows()
     out = ROOT / "thesis/figures"
     out.mkdir(parents=True, exist_ok=True)
     t.to_csv(out / "tabela_6_4.csv", index=False)
     latex(t, out)
+    latex_cost(error_cost(), out)
     pct = lambda v: f"{v:+.1%}"
     for arm, name in (("clip", "clip_200"), ("log", "log"), ("cclip", "cclip")):
         print(f"\n=== {name} against raw at 0.99: clean median / clean worst / random / visible,"

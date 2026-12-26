@@ -13,7 +13,9 @@ import numpy as np
 import pandas as pd
 
 from analysis.dose_ensemble import by_seed, generator_law
+from analysis.h3_table import error_cost
 from analysis.h3_table import rows as h3_rows
+from analysis.nest8_2212 import parts, rise
 from common import paths, tables
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -85,6 +87,15 @@ def h2():
               f"expected loss under the generator's law; seeds that rise {up['epb99']} and "
               f"{up['epb999']}" + (
                   f"; drawn test {pct(r['pb999'], 0)} at 0.999" if (m, n) == ("V3", 1) else ""))
+        if m == "V3":
+            w = raw.pivot_table(index=["xi", "seed"], columns="sd_shift_target", values="epb99")
+            r20 = w[20.0] / w[1.0] - 1
+            by_xi = r20.groupby(level="xi").median()
+            claim("H2", f"one added row, sd shift 20, TabPFN-V3 at {n} member(s), 0.99: both xi "
+                  "/ xi 0.7 / xi 0.9",
+                  f"{pct(r20.median())} / {pct(by_xi[0.7])} / {pct(by_xi[0.9])}",
+                  f"h3_repair/{f}",
+                  "the dose figure pools both xi, the target-transform figure has xi 0.7 only")
     nat = R("h3_repair/clip_context_real.csv")
     nat = pd.concat([nat, R("h3_repair/clip_context_real_tabpfn35_fp32.csv"),
                      R("h3_repair/clip_context_real_causilo.csv"),
@@ -117,6 +128,58 @@ def h3():
     claim("H3", "unit error (visible row): tables where clip_200 lowers the 0.99 loss, one member",
           ", ".join(f"{m} {v}/5" for m, v in lower.groupby(level="model").sum().astype(int).items()),
           "unit_error_confirm.csv", "confirmation of 1.10.2026 on fresh draws")
+    v = u[(u.context == "visible") & (u.arm == "raw") & (u.model == "GBM")].sd_shift
+    claim("H3", "unit error (visible row): sd shift of the context, median / 75% / largest",
+          f"{v.median():.1f} / {v.quantile(.75):.1f} / {v.max():.1f}", "unit_error_confirm.csv",
+          "100 contexts, 20 per table; a visible row reaches 2 by construction")
+    cost = error_cost()
+    for (label, cx), g in cost.groupby(["config", "context"], sort=False):
+        claim("H3", f"unit error ({cx} row), raw against clean at 0.99, {label}: median over "
+              "tables (lowest to highest)",
+              f"{pct(g.rise.median())} ({pct(g.rise.min())} to {pct(g.rise.max())})",
+              "unit_error_confirm*.csv via analysis/h3_table.py",
+              "median of 20 repeats per table, five insurance tables")
+    none, default = (rise(parts(f"unit_error_confirm_{k}_*.csv")) for k in ("ynone", "raw8_TabPFN-V3"))
+    claim("H3", "unit error (visible row), TabPFN-V3 at 8 members, 0.99: rise by default / "
+          "without the target transform",
+          "; ".join(f"{t} {pct(default[t])} / {pct(none[t])}" for t in default.index),
+          "unit_error_confirm_raw8_TabPFN-V3_*.csv, unit_error_confirm_ynone_*.csv",
+          "the transform does not lower the cost here, unlike on the generator")
+    one = R("h3_repair/unit_error_confirm_log.csv")
+    arms = {"one": one[one.model == "TabPFN-V3"], "eight": parts("unit_error_confirm_raw8_TabPFN-V3_*.csv"),
+            "none": parts("unit_error_confirm_ynone_*.csv")}
+    for col, level in (("pb99", "0.99"), ("pb999", "0.999")):
+        r = {}
+        for k, d in arms.items():
+            w = d[d.arm == "raw"].pivot_table(index=["dataset", "repeat"], columns="context",
+                                              values=col)
+            r[k] = w.visible / w.clean - 1
+        nearer = int(((r["none"] - r["one"]).abs() < (r["eight"] - r["one"]).abs()).sum())
+        claim("H3", f"unit error (visible row), TabPFN-V3 at {level}: correlation over contexts of "
+              "the rise at one member with eight by default / eight without the target transform",
+              f"{r['eight'].corr(r['one']):.2f} / {r['none'].corr(r['one']):.2f}",
+              "unit_error_confirm_{log,raw8,ynone}*.csv",
+              f"without the transform eight are nearer to one member in {nearer} of {len(r['one'])} "
+              "contexts; read after the outcome of 22.12.2026")
+    for n, pattern in ((1, "unit_error_confirm_log.csv"),
+                       (8, "unit_error_confirm_nest8_TabICLv2_*.csv")):
+        d = parts(pattern)
+        w = d[d.model == "TabICLv2"].pivot_table(index=["dataset", "repeat"],
+                                                 columns=["context", "arm"], values="pb999")
+        for cx in ("clean", "visible", "random"):
+            g = (w[(cx, "log")] / w[(cx, "raw")] - 1).groupby(level="dataset")
+            claim("H3", f"log against raw at 0.999, TabICLv2 at {n} member(s), {cx} context",
+                  "; ".join(f"{t} {pct(x.median())} ({int((x < 0).sum())}/20)" for t, x in g),
+                  pattern, "in brackets the repeats where the log is lower; about one expected "
+                  "exceedance per repeat")
+        d = generator_law(R(f"h3_repair/clip_context_dose_tabicl_nest{n}.csv"))
+        w = d.pivot_table(index=["xi", "seed"], columns=["sd_shift_target", "variant"],
+                          values="epb999")
+        claim("H3", f"log against raw at 0.999, TabICLv2 at {n} member(s), generator, sd shift "
+              "1 / 4 / 20 / 50",
+              " / ".join(pct((w[(s, "log")] / w[(s, "raw")] - 1).median())
+                         for s in (1.0, 4.0, 20.0, 50.0)),
+              f"clip_context_dose_tabicl_nest{n}.csv", "expected loss under the generator's law")
     t = h3_rows()
     for arm in ("clip", "log"):
         a = t[t.arm == arm]
