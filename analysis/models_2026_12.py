@@ -260,8 +260,7 @@ def latex(t, out):
                                  wins, pc(r.err99) + ("$^{a}$" if r.model in OLD_MEPS else "")])
                      + r" \\")
     lines += [r"\bottomrule",
-              r"\multicolumn{11}{@{}l}{\footnotesize $^{a}$ Šest skupova podataka, bez MEPS,"
-              r" koji je za ovaj model meren pre ispravke od 1.10.2026.} \\",
+              r"\multicolumn{11}{@{}l}{\footnotesize $^{a}$ Šest skupova podataka, bez MEPS.} \\",
               r"\end{tabular}"]
     (out / "tabela_c_modeli_2612.tex").write_text("\n".join(lines) + "\n", encoding="utf-8")
 

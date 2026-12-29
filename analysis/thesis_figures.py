@@ -161,9 +161,9 @@ def scheme():
     cap = float(y_cap[SCHEME_BAD])
     panels = [('izvorni kontekst', y, None), ('greška: jedan iznos ×100', y_err, ERROR_BG),
               ('posle odsecanja', y_cap, CAP_BG)]
-    fig, ax = plt.subplots(figsize=(6.6, 3.1), layout='constrained')
+    fig, ax = plt.subplots(figsize=(6.6, 2.9), layout='constrained')
     ax.set_xlim(0, 3)
-    ax.set_ylim(-.12, 1.2)
+    ax.set_ylim(-.03, 1.2)
     ax.axis('off')
     widths, h = (.27, .25, .36), .11
     money = lambda v: f'{v:,.0f}'.replace(',', ' ')
@@ -200,10 +200,8 @@ def scheme():
             ax.annotate('', xy=(k + 1.02, .7), xytext=(x0 + sum(widths) + .01, .7),
                         arrowprops=dict(arrowstyle='->', color=INK, lw=.9))
     ax.text(2.04, .4, 'prag = medijana + 200 robusnih\nstandardnih devijacija = '
-            + money(cap) + '\nublaženo, nije vraćeno na ' + money(y[SCHEME_BAD]),
+            + money(cap),
             fontsize=9.5, color=dark(CAP, .8), va='top')
-    ax.text(1.5, -.1, 'Test slučajevi i njihovi stvarni iznosi isti su u sva tri poređenja; '
-            'menja se samo kontekst.', fontsize=10.5, fontstyle='italic', ha='center')
     data = pd.DataFrame({'age': [r[0] for r in SCHEME_ROWS], 'power': [r[1] for r in SCHEME_ROWS],
                          'clean': y, 'error': y_err, 'capped': y_cap})
     save(fig, 'shema_konteksta', data)
