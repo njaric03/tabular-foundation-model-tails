@@ -231,15 +231,15 @@ def summary():
 
 def pc(v, digits=1):
     """Percent as LaTeX with a decimal comma, a dash where nothing was measured."""
-    return "---" if pd.isna(v) else "$" + f"{100 * v:+.{digits}f}".replace(".", ",") + "$"
+    return "" if pd.isna(v) else "$" + f"{100 * v:+.{digits}f}".replace(".", ",") + "$"
 
 
 def share(v):
-    return "---" if pd.isna(v) else f"{100 * v:.0f}"
+    return "" if pd.isna(v) else f"{100 * v:.0f}"
 
 
 def dash(v):
-    return "---" if pd.isna(v) else v
+    return "" if pd.isna(v) else v
 
 
 def latex(t, out):
@@ -253,7 +253,7 @@ def latex(t, out):
     for r in t.itertuples():
         if r.model == "Causilo":
             lines.append(r"\addlinespace[4pt]")
-        wins = "---" if pd.isna(r.pb99) else f"{pc(r.pb99)} ({r.pb99_wins})"
+        wins = "" if pd.isna(r.pb99) else f"{pc(r.pb99)} ({r.pb99_wins})"
         lines.append(" & ".join([r.label, share(r.scale), share(r.shape),
                                  dash(r.rises_1), pc(r.rise999_1), pc(r.clip999_1, 0),
                                  dash(r.rises_8), pc(r.rise999_8), pc(r.clip999_8, 0),

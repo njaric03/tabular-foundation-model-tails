@@ -20,11 +20,11 @@ SKIP = ('nanoTabPFN', 'TabICLv2-FT')
 # Table 3.1 of the thesis: one row per role, with the models of that role and where their
 # results are shown. Each model is (label, name in results/).
 TABLE = [
-    ('Glavni modeli', r'poglavlja \ref{pog:skala-oblik}--\ref{pog:korekcija}',
+    ('Glavni modeli', r'poglavlja \ref{pog:skala-oblik} do \ref{pog:korekcija}',
      [('TabPFN-3', 'TabPFN-V3'), ('TabICLv2', 'TabICLv2'),
       ('TabPFN-3.5 (novija verzija)', 'TabPFN-v3.5')]),
     # LightGBM added 22.12.2026; on the real data sets since 24.12.2026.
-    ('Referentne metode', r'poglavlja \ref{pog:skala-oblik}--\ref{pog:korekcija}',
+    ('Referentne metode', r'poglavlja \ref{pog:skala-oblik} do \ref{pog:korekcija}',
      [('GBM (glavna)', 'GBM'), ('XGBoost', 'XGB'), ('LightGBM', 'LGBM'), ('CatBoost', 'CB')]),
     ('Drugi modeli opšte namene', r'dodatak~\ref{dod:tabele}',
      [('TabPFN-2.5', 'TabPFN-v2.5'), ('TabPFN-2.6', 'TabPFN-v2.6'), ('EXAONE-Tabular', 'EXAONE'),
