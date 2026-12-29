@@ -179,7 +179,8 @@ PAIRS = {"TabAbax": ("clip_context_dose_tababax_nest1.csv", "clip_context_dose_t
          "Kumo-Tabular": ("clip_context_dose_kumo_nest1.csv", "clip_context_dose_kumo_nest8.csv"),
          "Xiaomi-TabLDM": ("clip_context_dose_tabldm_nest1.csv",
                            "clip_context_dose_tabldm_nest8.csv"),
-         "TabICLv2": ("clip_context_tabicl_n2k_nest1.csv", "clip_context_tabicl_n2k_nest8.csv"),
+         "TabICLv2": ("clip_context_dose_tabicl_nest1.csv",
+                      "clip_context_dose_tabicl_nest8.csv"),
          "TabPFN-V3": ("clip_context_dose_v3_nest1.csv", "clip_context_dose_v3_nest8.csv"),
          "TabPFN-v3.5": ("clip_context_dose_tabpfn35_nest1_fp32.csv",
                          "clip_context_dose_tabpfn35_nest8_fp32.csv")}

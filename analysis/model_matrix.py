@@ -37,9 +37,8 @@ TABLE = [
     ('TabAbax', ['TabAbax'], 'dopunska provera'),
     ('Causilo 1.5', ['Causilo-1.5'], 'dopunska provera'),
     # Added 17.12.2026: on TabArena since September, missed in the pass above.
-    ('Xiaomi-TabLDM', ['Xiaomi-TabLDM'], r'dopunska provera; GPU, \texttt{float32}'),
-    ('TabPFN-4', ['TabPFN-4'], r'dopunska provera; samo API (\texttt{v4\_default}), '
-                               'mereno 6.12.2026, samo kriva doze'),
+    ('Xiaomi-TabLDM', ['Xiaomi-TabLDM'], 'dopunska provera'),
+    ('TabPFN-4', ['TabPFN-4'], 'dopunska provera, samo preko API-ja'),
 ]
 PACKAGE = {'TabPFN-V3': 'tabpfn', 'TabPFN-v3.5': 'tabpfn', 'TabPFN-v2.5': 'tabpfn',
            'TabPFN-v2.6': 'tabpfn', 'TabICLv2': 'tabicl', 'GBM': 'scikit_learn',
@@ -57,13 +56,13 @@ CHAPTERS = {'h1_shape_vs_scale': '4', 'h2_leverage': '5', 'h3_repair': '6'}
 
 
 # The thesis reports one member and the default eight (decision of 19.12.2026). Older files
-# at four members stay in results/ and show only for a model measured at neither.
+# at four members stay in results/ and are left out here.
 REPORTED = {1, 8}
 
 
 def members_of(g):
     n = {int(x) for v in g.members.dropna() for x in str(v).split('/') if x}
-    return sorted(n & REPORTED or n)
+    return sorted(n & REPORTED)
 
 
 def latex(data):
@@ -73,7 +72,6 @@ def latex(data):
                       for name in ('provenance.csv', 'provenance_tfmp.csv')])
     prov['stem'] = prov.output.astype(str).str.split('/').str[-1].str.replace(
         r'\.csv$', '', regex=True)
-    # The role wraps: TabPFN-4's says where and when it was measured.
     lines = [r'\begin{tabular}{@{}l >{\raggedright\arraybackslash}p{5.6cm} l l@{}}', r'\toprule',
              r'Model & Uloga & Članova ansambla & Poglavlja \\', r'\midrule']
     versions = [r'\begin{tabular}{@{}l l l l l@{}}', r'\toprule',
@@ -122,12 +120,13 @@ def main():
         for m in d.model.dropna().unique():
             if str(m).startswith(SKIP):
                 continue
-            n = members[m] if members is not None else []
+            n = [x for x in members[m] if pd.notna(x)] if members is not None else []
+            if m not in TREES and len(n) and not REPORTED & {int(x) for x in n}:
+                continue
             # Older files carry a synonym, `XGBoost` in prevalence_models.csv.
             records.append(dict(part=path.parent.name, file=path.stem,
                                 model=SYNONYMS.get(m, m),
-                                members='/'.join(str(int(x)) for x in sorted(n)
-                                                 if pd.notna(x))))
+                                members='/'.join(str(int(x)) for x in sorted(n))))
     data = pd.DataFrame(records)
     matrix = data.pivot_table(index='model', columns='part', values='file', aggfunc='count',
                               fill_value=0)
